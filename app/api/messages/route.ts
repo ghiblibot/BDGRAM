@@ -20,6 +20,12 @@ export async function GET(request: Request) {
      ORDER BY m.created_at DESC LIMIT 100`,
     [conversationId],
   );
+  if (result.rows.length) {
+    await db.query(
+      "UPDATE conversation_members SET last_read_message_id=$1 WHERE conversation_id=$2 AND user_id=$3",
+      [result.rows[0].id, conversationId, user.id],
+    );
+  }
   return NextResponse.json({ ok: true, messages: result.rows.reverse() });
 }
 
