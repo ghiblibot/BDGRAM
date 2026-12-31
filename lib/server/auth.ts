@@ -2,7 +2,7 @@ import "server-only";
 import argon2 from "argon2";
 import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import type { PoolClient } from "pg";
-import { db } from "./db";
+import { db, rateLimitDb } from "./db";
 
 export class AuthError extends Error {
   constructor(public status: number, message: string) {
@@ -32,7 +32,7 @@ export async function rateLimit(client: PoolClient, key: string, limit: number, 
   const windowStart = Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds;
   // Use the pool outside the caller's transaction so denied attempts still persist
   // even when the surrounding authentication transaction rolls back.
-  const result = await db.query(
+  const result = await rateLimitDb.query(
     `INSERT INTO auth_rate_limits(bucket_key, window_start, attempts)
      VALUES ($1, to_timestamp($2), 1)
      ON CONFLICT(bucket_key, window_start)
