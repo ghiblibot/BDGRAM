@@ -55,7 +55,7 @@ export default function AccountPage() {
       if (mode === "verify") { setMode("login"); setOtp(""); setPassword(""); setConfirmPassword(""); }
       if (mode === "forgot") setMode("reset");
       if (mode === "reset") { setMode("login"); setOtp(""); setPassword(""); setConfirmPassword(""); }
-      if (mode === "login") window.location.assign("/");
+      if (mode === "login") window.location.assign("/"+window.location.hash);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed.");
     } finally {
