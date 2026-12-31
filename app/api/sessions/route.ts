@@ -10,7 +10,7 @@ export async function GET(request:Request) {
   if(!user) return NextResponse.json({ok:false,message:"Sign in required."},{status:401});
   const result=await db.query(
     `SELECT id,device_label,user_agent,created_at,last_seen_at,expires_at,revoked_at
-     FROM user_sessions WHERE user_id=$1 ORDER BY last_seen_at DESC LIMIT 100`,
+     FROM user_sessions WHERE user_id=$1 AND revoked_at IS NULL AND expires_at>now() ORDER BY last_seen_at DESC LIMIT 100`,
     [user.id],
   );
   return NextResponse.json({ok:true,currentSessionId:user.session_id,sessions:result.rows});
