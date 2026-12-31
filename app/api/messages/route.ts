@@ -58,3 +58,50 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "Could not send the message." }, { status: 500 });
   }
 }
+
+export async function PATCH(request: Request) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const messageId = String(body.messageId ?? "");
+    const nextBody = String(body.body ?? "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(messageId) || !nextBody || nextBody.length > 10000) {
+      return NextResponse.json({ ok: false, message: "Enter a message up to 10,000 characters." }, { status: 400 });
+    }
+    const result = await db.query(
+      `UPDATE messages
+       SET body=$1, edited_at=now()
+       WHERE id=$2 AND sender_id=$3 AND deleted_at IS NULL AND kind='text'
+       RETURNING id, sender_id, kind, body, edited_at, created_at`,
+      [nextBody, messageId, user.id],
+    );
+    if (!result.rowCount) return NextResponse.json({ ok: false, message: "Message not found or cannot be edited." }, { status: 404 });
+    return NextResponse.json({ ok: true, message: result.rows[0] });
+  } catch {
+    return NextResponse.json({ ok: false, message: "Could not edit the message." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const messageId = String(body.messageId ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(messageId)) {
+      return NextResponse.json({ ok: false, message: "Invalid message." }, { status: 400 });
+    }
+    const result = await db.query(
+      `UPDATE messages SET deleted_at=now(), body=NULL
+       WHERE id=$1 AND sender_id=$2 AND deleted_at IS NULL
+       RETURNING id`,
+      [messageId, user.id],
+    );
+    if (!result.rowCount) return NextResponse.json({ ok: false, message: "Message not found or cannot be deleted." }, { status: 404 });
+    await db.query("DELETE FROM message_reactions WHERE message_id=$1", [messageId]);
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ ok: false, message: "Could not delete the message." }, { status: 500 });
+  }
+}
