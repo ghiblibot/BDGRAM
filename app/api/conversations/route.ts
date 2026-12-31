@@ -36,7 +36,7 @@ export async function GET(request: Request) {
            (SELECT read_message.created_at FROM messages read_message WHERE read_message.id = mine.last_read_message_id),
            '-infinity'::timestamptz))
      ) unread ON TRUE
-     WHERE mine.user_id = $1 AND ($2::boolean OR mine.archived_at IS NULL)
+     WHERE mine.user_id = $1 AND (mine.archived_at IS NOT NULL) = $2::boolean
      ORDER BY (mine.pinned_at IS NOT NULL) DESC, COALESCE(latest.created_at, c.updated_at) DESC
      LIMIT 100`,
     [user.id, includeArchived],
