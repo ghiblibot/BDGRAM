@@ -1,63 +1,34 @@
 "use client";
-
-import { useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-
-type Chat = { id: number; name: string; handle: string; avatar: string; preview: string; time: string; unread?: number; online?: boolean; messages: { from: "them" | "me"; text: string; time: string }[] };
-
-const initialChats: Chat[] = [
-  { id: 1, name: "BDGRAM Team", handle: "official community", avatar: "B", preview: "Welcome to BDGRAM 👋", time: "10:42", unread: 2, online: true, messages: [{from:"them",text:"Welcome to the BDGRAM preview.",time:"10:40"},{from:"them",text:"This is the first interactive app-shell milestone.",time:"10:42"}] },
-  { id: 2, name: "Alex Morgan", handle: "@alexm", avatar: "A", preview: "That sounds great!", time: "09:18", online: true, messages: [{from:"them",text:"Hey! How is the new app coming along?",time:"09:12"},{from:"me",text:"We are building the core experience step by step.",time:"09:15"},{from:"them",text:"That sounds great!",time:"09:18"}] },
-  { id: 3, name: "Design Circle", handle: "12 members", avatar: "✦", preview: "Mira: New sticker pack is ready", time: "Yesterday", unread: 5, messages: [{from:"them",text:"Mira: New sticker pack is ready ✨",time:"Yesterday"}] },
-  { id: 4, name: "Saved Messages", handle: "personal cloud storage", avatar: "♡", preview: "Your saved notes and files", time: "Mon", messages: [{from:"them",text:"Your personal space for saved messages.",time:"Mon"}] },
-];
-
-const nav = [{id:"chats",label:"Chats",icon:"▤"},{id:"contacts",label:"Contacts",icon:"♙"},{id:"calls",label:"Calls",icon:"◖"},{id:"stories",label:"Stories",icon:"◉"},{id:"nft",label:"Collectibles",icon:"◇"},{id:"moon",label:"Moon",icon:"☾"},{id:"settings",label:"Settings",icon:"⚙"}];
-
-export default function Home() {
-  const [section,setSection] = useState("chats");
-  const [chats,setChats] = useState(initialChats);
-  const [selected,setSelected] = useState(1);
-  const [draft,setDraft] = useState("");
-  const [search,setSearch] = useState("");
-  const [mobileChat,setMobileChat] = useState(false);
-  const [showEmoji,setShowEmoji] = useState(false);
-  const active = chats.find(c=>c.id===selected) ?? chats[0];
-  const filtered = useMemo(()=>chats.filter(c=>(c.name+" "+c.handle).toLowerCase().includes(search.toLowerCase())),[chats,search]);
-
-  function sendMessage() {
-    const value=draft.trim(); if(!value) return;
-    setChats(old=>old.map(c=>c.id===selected?{...c,preview:value,time:"Now",messages:[...c.messages,{from:"me",text:value,time:"Now"}]}:c));
-    setDraft(""); setShowEmoji(false);
-  }
-
-  return (
-    <main className="app-shell">
-      <aside className="rail">
-        <div className="app-brand"><span className="brand-symbol">B</span><b>BDGRAM</b></div>
-        <div className="rail-links">{nav.map(item=><button key={item.id} className={section===item.id?"rail-link active":"rail-link"} onClick={()=>{setSection(item.id);setMobileChat(false)}}><span>{item.icon}</span><small>{item.label}</small></button>)}</div>
-        <button className="rail-profile" title="Your profile">Q</button>
-      </aside>
-
-      <section className={mobileChat?"chat-list hidden-mobile":"chat-list"}>
-        <header className="list-header"><div><p className="eyebrow">YOUR SPACE</p><h1>{nav.find(n=>n.id===section)?.label ?? "Chats"}</h1></div><button className="round-action" title="New message">＋</button></header>
-        <div className="search-box"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search conversations"/></div>
-        {section==="chats" ? <>
-          <div className="folder-tabs"><button className="chosen">All chats</button><button>Personal</button><button>Groups</button></div>
-          <div className="chat-items">{filtered.map(c=><button key={c.id} className={selected===c.id?"chat-item selected":"chat-item"} onClick={()=>{setSelected(c.id);setMobileChat(true)}}><span className="avatar">{c.avatar}{c.online&&<i/>}</span><span className="chat-meta"><b>{c.name}</b><small>{c.preview}</small></span><span className="chat-side"><small>{c.time}</small>{c.unread&&<i>{c.unread}</i>}</span></button>)}</div>
-        </>:<div className="section-placeholder"><span>{nav.find(n=>n.id===section)?.icon}</span><b>{nav.find(n=>n.id===section)?.label}</b><p>This area is part of the BDGRAM roadmap. Its working features will be added and tested in upcoming milestones.</p></div>}
-        <div className="list-footer"><span className="online-dot"/> Connected to preview <span className="preview-tag">PREVIEW</span></div>
-      </section>
-
-      <section className={mobileChat?"conversation":"conversation hide-mobile"}>
-        <header className="conversation-head"><button className="back-mobile" onClick={()=>setMobileChat(false)}>‹</button><span className="avatar small">{active.avatar}</span><div className="peer"><b>{active.name}</b><small>{active.online?"online":active.handle}</small></div><div className="head-actions"><button title="Search">⌕</button><button title="Call">◖</button><button title="More">⋯</button></div></header>
-        {section==="chats"?<>
-          <div className="message-area"><div className="date-chip">TODAY</div>{active.messages.map((m,i)=><div key={i} className={m.from==="me"?"message-row mine":"message-row"}><div className="bubble">{m.text}<small>{m.time} {m.from==="me"?"✓✓":""}</small></div></div>)}<div className="encryption-note">🔒 Messages in this preview are local demo data, not synced or end-to-end encrypted.</div></div>
-          <div className="composer-wrap"><div className="composer"><button onClick={()=>setShowEmoji(!showEmoji)} title="Custom emoji">☺</button><input value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")sendMessage()}} placeholder="Write a message..."/><button title="Attach file">＋</button><button className="send-button" onClick={sendMessage}>➤</button></div>{showEmoji&&<div className="emoji-tray">{["🐶","🐱","🐒","🤖","🌙","👑","💎","✨","🎁","🌍"].map(e=><button key={e} onClick={()=>setDraft(d=>d+e)}>{e}</button>)}</div>}</div>
-        </>:<div className="section-placeholder main-placeholder"><span>{nav.find(n=>n.id===section)?.icon}</span><h2>{nav.find(n=>n.id===section)?.label}</h2><p>This screen is a navigation scaffold. Real backend functionality is not connected yet.</p></div>}
-      </section>
-
-      <aside className="details-panel"><div className="detail-top"><span>BDGRAM</span><Link href="/account" style={{color:"#9bb8e9",fontSize:10,textDecoration:"none"}}>Account ↗</Link></div><div className="profile-card"><div className="profile-avatar">Q</div><h2>Your profile</h2><p>@yourusername</p><div className="profile-stats"><div><b>0</b><small>Collectibles</small></div><div><b>0</b><small>Stories</small></div></div><button className="outline-button">Edit profile</button></div><div className="detail-block"><div className="detail-title"><b>🌙 Moon wallet</b><span>0 🌙</span></div><p>BDGRAM&apos;s virtual currency</p><button className="subtle-button" onClick={()=>setSection("moon")}>View Moon balance →</button></div><div className="detail-block"><div className="detail-title"><b>🎨 Collectibles</b><span>10,000 planned</span></div><p>Original characters, animals, robots and country-inspired designs.</p><button className="subtle-button" onClick={()=>setSection("nft")}>Explore collection →</button></div><div className="premium-card"><span>👑 BDGRAM PREMIUM</span><p>A more expressive way to connect.</p><button onClick={()=>setSection("settings")}>Discover features</button></div><p className="version-note">Web foundation · UI preview only</p><p className="version-note">Need help? <a href="mailto:qx.mubin.bd@gmail.com">qx.mubin.bd@gmail.com</a></p></aside>
-    </main>
-  );
+type User={id:string;email:string;display_name:string;username:string|null};
+type Conversation={id:string;kind:string;title:string|null;display_name:string;display_username:string|null;last_message:string|null;last_message_at:string|null;unread_count:number};
+type Message={id:string;sender_id:string;kind:string;body:string;created_at:string;sender_name:string};
+const nav=[{id:"chats",label:"Chats",icon:"▤"},{id:"contacts",label:"Contacts",icon:"♙"},{id:"calls",label:"Calls",icon:"◖"},{id:"stories",label:"Stories",icon:"◉"},{id:"collectibles",label:"Collectibles",icon:"◇"},{id:"moon",label:"Moon",icon:"☾"},{id:"settings",label:"Settings",icon:"⚙"}];
+const time=(v:string|null)=>v?new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+export default function Home(){
+ const [user,setUser]=useState<User|null>(null),[chats,setChats]=useState<Conversation[]>([]),[selected,setSelected]=useState(""),[messages,setMessages]=useState<Message[]>([]);
+ const [section,setSection]=useState("chats"),[search,setSearch]=useState(""),[draft,setDraft]=useState(""),[newUsername,setNewUsername]=useState(""),[username,setUsername]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[mobileChat,setMobileChat]=useState(false);
+ const active=chats.find(c=>c.id===selected)??null;
+ const loadChats=useCallback(async()=>{const r=await fetch("/api/conversations",{cache:"no-store"});if(r.status===401){location.assign("/account");return;}const d=await r.json();if(r.ok){setChats(d.conversations);setSelected(old=>old||d.conversations[0]?.id||"");}},[]);
+ useEffect(()=>{(async()=>{const r=await fetch("/api/me",{cache:"no-store"});if(r.status===401){location.assign("/account");return;}const d=await r.json();if(r.ok){setUser(d.user);setUsername(d.user.username??"");}})();loadChats();},[loadChats]);
+ const loadMessages=useCallback(async(id:string)=>{if(!id)return;const r=await fetch("/api/messages?conversationId="+encodeURIComponent(id),{cache:"no-store"});const d=await r.json();if(r.ok)setMessages(d.messages);else setError(d.message??"Could not load messages.");},[]);
+ useEffect(()=>{if(selected)loadMessages(selected);else setMessages([]);},[selected,loadMessages]);
+ useEffect(()=>{if(!selected)return;const timer=setInterval(()=>loadMessages(selected),5000);return()=>clearInterval(timer);},[selected,loadMessages]);
+ const filtered=useMemo(()=>chats.filter(c=>(c.display_name+" "+(c.display_username??"")+" "+(c.last_message??"")).toLowerCase().includes(search.toLowerCase())),[chats,search]);
+ async function send(e?:FormEvent){e?.preventDefault();const body=draft.trim();if(!body||!selected||busy)return;setBusy(true);setError("");try{const r=await fetch("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:selected,body})});const d=await r.json();if(!r.ok)throw Error(d.message);setDraft("");await loadMessages(selected);await loadChats();}catch(x){setError(x instanceof Error?x.message:"Message failed.");}finally{setBusy(false);}}
+ async function startChat(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const r=await fetch("/api/conversations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:newUsername})});const d=await r.json();if(!r.ok)throw Error(d.message);await loadChats();setSelected(d.conversationId);setNewUsername("");setMobileChat(true);setNotice("Conversation ready.");}catch(x){setError(x instanceof Error?x.message:"Could not start chat.");}finally{setBusy(false);}}
+ async function saveUsername(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const r=await fetch("/api/me",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({username})});const d=await r.json();if(!r.ok)throw Error(d.message);setUser(d.user);setNotice("Username saved.");}catch(x){setError(x instanceof Error?x.message:"Could not save username.");}finally{setBusy(false);}}
+ async function logout(){await fetch("/api/auth/logout",{method:"POST"});location.assign("/account");}
+ return <main className="app-shell">
+ <aside className="rail"><div className="app-brand"><span className="brand-symbol">B</span><b>BDGRAM</b></div><div className="rail-links">{nav.map(n=><button key={n.id} className={section===n.id?"rail-link active":"rail-link"} onClick={()=>{setSection(n.id);setMobileChat(false);}}><span>{n.icon}</span><small>{n.label}</small></button>)}</div><button className="rail-profile" title="Account settings" onClick={()=>setSection("settings")}>{user?.display_name?.[0]?.toUpperCase()??"B"}</button></aside>
+ <section className={mobileChat?"chat-list hidden-mobile":"chat-list"}><header className="list-header"><div><p className="eyebrow">YOUR SPACE</p><h1>{nav.find(n=>n.id===section)?.label}</h1></div></header>
+ {section==="chats"? <><div className="search-box"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search conversations"/></div><form className="new-chat-form" onSubmit={startChat}><input value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="Start chat with @username" minLength={5}/><button disabled={busy||newUsername.trim().length<5}>＋</button></form><div className="chat-items">{filtered.map(c=><button key={c.id} className={selected===c.id?"chat-item selected":"chat-item"} onClick={()=>{setSelected(c.id);setMobileChat(true);}}><span className="avatar">{c.display_name?.[0]?.toUpperCase()??"B"}</span><span className="chat-meta"><b>{c.display_name}</b><small>{c.last_message??(c.display_username?"@"+c.display_username:"No messages yet")}</small></span><span className="chat-side"><small>{time(c.last_message_at)}</small>{c.unread_count>0&&<i>{c.unread_count}</i>}</span></button>)}{filtered.length===0&&<p className="empty-state">No conversations yet. Set a username and start your first chat.</p>}</div></>:<div className="section-placeholder"><span>{nav.find(n=>n.id===section)?.icon}</span><b>{nav.find(n=>n.id===section)?.label}</b><p>{section==="settings"?"Manage your BDGRAM identity and account.":section==="contacts"?"Find people by their unique BDGRAM username.":"This feature is being built and is not enabled yet."}</p>{section==="settings"&&<form className="settings-form" onSubmit={saveUsername}><label>Your username<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="yourname"/></label><button disabled={busy}>Save username</button><button type="button" onClick={logout}>Sign out</button></form>}</div>}
+ <div className="list-footer"><span className="online-dot"/> Database connected <span className="preview-tag">BETA</span></div></section>
+ <section className={mobileChat?"conversation":"conversation hide-mobile"}><header className="conversation-head"><button className="back-mobile" onClick={()=>setMobileChat(false)}>‹</button><span className="avatar small">{active?.display_name?.[0]?.toUpperCase()??"B"}</span><div className="peer"><b>{active?.display_name??"BDGRAM"}</b><small>{active?(active.display_username?"@"+active.display_username:"Conversation"):"Select a conversation"}</small></div><div className="head-actions"><button title="Audio call" disabled>◖</button><button title="More" disabled>⋯</button></div></header>
+ <div className="message-area">{active?messages.map(m=><div key={m.id} className={m.sender_id===user?.id?"message-row mine":"message-row"}><div className="bubble">{m.body}<small>{m.sender_id===user?.id?"You":m.sender_name} · {time(m.created_at)}</small></div></div>):<div className="section-placeholder"><span>✦</span><b>Welcome to BDGRAM</b><p>Set your username in Settings, then start a conversation using the username field.</p></div>}{active&&messages.length===0&&<div className="empty-state">This is the beginning of your conversation. Say hello 👋</div>}</div>
+ <form className="composer-wrap" onSubmit={send}><div className="composer"><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={active?"Write a message...":"Choose a conversation"} disabled={!active||busy}/><button className="send-button" disabled={!active||!draft.trim()||busy}>➤</button></div></form></section>
+ <aside className="details-panel"><div className="detail-top"><span>BDGRAM</span><Link href="/account" style={{color:"#9bb8e9",fontSize:10,textDecoration:"none"}}>Account ↗</Link></div><div className="profile-card"><div className="profile-avatar">{user?.display_name?.[0]?.toUpperCase()??"B"}</div><h2>{user?.display_name??"Your profile"}</h2><p>{user?.username?"@"+user.username:user?.email??"Sign in"}</p><div className="profile-stats"><div><b>🌙 0</b><small>Moon balance</small></div><div><b>0</b><small>Collectibles</small></div></div><button className="outline-button" onClick={()=>setSection("settings")}>Edit profile</button></div><div className="detail-block"><div className="detail-title"><b>🌙 Moon wallet</b><span>0 🌙</span></div><p>Virtual currency wallet. Payments are not enabled yet.</p></div><div className="detail-block"><div className="detail-title"><b>🎨 Collectibles</b><span>10,000 planned</span></div><p>Original BDGRAM collection. Ownership and animations are not enabled yet.</p></div><div className="premium-card"><span>👑 BDGRAM PREMIUM</span><p>Premium features are coming after core messaging.</p></div><p className="version-note">BDGRAM · Web beta</p><p className="version-note">Support: <a href="mailto:qx.mubin.bd@gmail.com">qx.mubin.bd@gmail.com</a></p></aside>
+ {error&&<div className="toast error">{error}<button onClick={()=>setError("")}>×</button></div>}{notice&&<div className="toast">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+ </main>;
 }
