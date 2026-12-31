@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
-import { AuthError, rateLimit } from "@/lib/server/auth";
+import { AuthError, rateLimit, withTransaction } from "@/lib/server/auth";
 export const runtime="nodejs";
 
 export async function POST(request:Request) {
@@ -19,8 +19,10 @@ export async function POST(request:Request) {
       const folder=await db.query("SELECT 1 FROM conversation_folders WHERE id=$1 AND user_id=$2",[folderId,user.id]);
       if(!folder.rowCount) return NextResponse.json({ok:false,message:"Folder not found."},{status:404});
     }
-    await db.query("DELETE FROM conversation_folder_items fi USING conversation_folders f WHERE fi.folder_id=f.id AND f.user_id=$1 AND fi.conversation_id=$2",[user.id,conversationId]);
-    if(folderId) await db.query("INSERT INTO conversation_folder_items(folder_id,conversation_id,user_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[folderId,conversationId,user.id]);
+    await withTransaction(async client=>{
+      await client.query("DELETE FROM conversation_folder_items WHERE user_id=$1 AND conversation_id=$2",[user.id,conversationId]);
+      if(folderId) await client.query("INSERT INTO conversation_folder_items(folder_id,conversation_id,user_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[folderId,conversationId,user.id]);
+    });
     return NextResponse.json({ok:true});
   } catch(error) {
     const status=error instanceof AuthError?error.status:500;
