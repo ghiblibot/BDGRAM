@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
 import { AuthError, rateLimit, sha256, withTransaction } from "@/lib/server/auth";
 export const runtime="nodejs";
