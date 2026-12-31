@@ -10,8 +10,8 @@ export async function POST(request: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AuthError(400, "Enter a valid email address.");
     await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-      await rateLimit(client, `forgot-ip:${ip}`, 20, 3600);
-      await rateLimit(client, `forgot:${email}`, 5, 3600);
+      await rateLimit(`forgot-ip:${ip}`, 20, 3600);
+      await rateLimit(`forgot:${email}`, 5, 3600);
       const user = await client.query("SELECT id FROM users WHERE email_normalized=$1 AND email_verified_at IS NOT NULL AND disabled_at IS NULL LIMIT 1", [email]);
       if (user.rowCount) await issueOtp(client, email, "password_reset");
     });
