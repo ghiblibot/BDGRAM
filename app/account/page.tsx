@@ -69,7 +69,7 @@ export default function AccountPage() {
   return (
     <main className="site">
       <header className="topbar">
-        <Link className="brand" href="/"><span className="brand-mark">B</span> BDGRAM</a>
+        <Link className="brand" href="/"><span className="brand-mark">B</span> BDGRAM</Link>
         <div className="nav-actions"><span className="status"><i/> ACCOUNT SECURITY</span><Link className="switch-note" href="/">Back to preview</Link></div>
       </header>
       <section className="hero" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(320px,440px)" }}>
