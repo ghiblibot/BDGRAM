@@ -93,7 +93,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ ok: false, message: "Invalid message." }, { status: 400 });
     }
     const result = await db.query(
-      `UPDATE messages SET deleted_at=now(), body=NULL
+      `UPDATE messages SET deleted_at=now()
        WHERE id=$1 AND sender_id=$2 AND deleted_at IS NULL
        RETURNING id`,
       [messageId, user.id],
