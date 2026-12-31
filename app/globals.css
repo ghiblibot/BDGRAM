@@ -130,3 +130,9 @@
 .session-item>span{display:flex;flex-direction:column;gap:4px;min-width:0}
 .session-item b{font-size:10px;color:#e0eaff}
 .session-item small{font-size:9px;color:#8fa8d0;overflow-wrap:anywhere}
+
+
+.password-form{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin-top:16px}
+.password-form>b{font-size:13px;color:#dce8ff}
+.password-form input{width:100%;background:#0b1b33;border:1px solid rgba(132,164,220,.2);border-radius:8px;padding:9px;color:#e5efff;font-size:11px}
+.password-form button{align-self:flex-start;border:1px solid rgba(132,164,220,.2);border-radius:8px;background:#233e69;color:#e5efff;padding:8px 11px;font-size:10px}
