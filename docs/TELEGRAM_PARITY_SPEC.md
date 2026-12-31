@@ -115,3 +115,15 @@ BDGRAM is a full-featured messaging application designed to provide the familiar
 - Keep animation smooth but respect reduced-motion settings, user pause controls, autoplay preferences, battery and data limits. Provide a static preview or lightweight 2D/video fallback on unsupported or low-powered devices.
 - Do not label a flat image, GIF or pre-rendered video as an interactive live 3D model. Clearly identify which collectibles have true interactive 3D assets.
 - The 10,000-item collection may include both true 3D animated models and other animated/static formats; the product must clearly show each item's supported media type. Do not claim all 10,000 have finished 3D animation until every asset has been created, optimized and tested.
+
+
+## NFT placement across BDGRAM profiles and surfaces
+- Users can add and manage their owned/claimed collectibles from their personal profile, in a familiar messaging-app profile experience.
+- Profile surfaces should include a featured NFT, a collectible gallery/collection tab, and optional profile avatar frames, decorations or backgrounds where supported.
+- Support adding a compact collectible card or collection preview to the user's bio/about area, with clear privacy controls and a sensible layout limit; do not silently overwrite the user's text bio.
+- Allow users to pin or feature selected collectibles on their profile and choose their display order.
+- Allow NFT/collectible cards to be shared in private chats, groups and channels, subject to normal message permissions and moderation rules.
+- Support gifting collectibles to another user with clear confirmation and ownership-record updates; no sale or resale functionality.
+- Group/channel profile surfaces may display collectibles only where the relevant owner/admin has permission to manage that surface.
+- Give users per-surface visibility controls (public, contacts, members, or private where applicable), plus hide/remove controls. Respect block lists, privacy settings and moderation.
+- Clearly distinguish a user's verified ownership/claim record from a decorative display or externally linked item; never imply ownership from an image alone.
