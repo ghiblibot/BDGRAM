@@ -22,6 +22,8 @@ export async function POST(request: Request) {
     const passwordHash = await hashPassword(password);
 
     await withTransaction(async client => {
+      const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+      await rateLimit(client, `register-ip:${ip}`, 20, 3600);
       await rateLimit(client, `register:${email}`, 5, 3600);
       const existing = await client.query("SELECT id, email_verified_at FROM users WHERE email_normalized = $1 FOR UPDATE", [email]);
       let userId: string;
