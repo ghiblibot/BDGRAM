@@ -139,3 +139,7 @@
 
 
 .settings-form textarea{width:100%;min-height:72px;background:#0b1b33;border:1px solid rgba(132,164,220,.2);border-radius:8px;padding:9px;color:#e5efff;font:inherit;font-size:11px;resize:vertical}
+
+
+.load-older{align-self:center;border:1px solid rgba(132,164,220,.2);border-radius:999px;background:rgba(27,51,88,.55);color:#b8cdef;padding:7px 13px;margin:8px auto 14px;font-size:10px;cursor:pointer}
+.load-older:disabled{opacity:.5}
