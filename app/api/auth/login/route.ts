@@ -11,8 +11,8 @@ export async function POST(request: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) throw new AuthError(400, "Enter your email and password.");
     const result = await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-      await rateLimit(client, `login-ip:${ip}`, 30, 900);
-      await rateLimit(client, `login:${email}`, 10, 900);
+      await rateLimit(`login-ip:${ip}`, 30, 900);
+      await rateLimit(`login:${email}`, 10, 900);
       const found = await client.query(
         "SELECT id,password_hash,email_verified_at FROM users WHERE email_normalized=$1 AND disabled_at IS NULL LIMIT 1",
         [email],
