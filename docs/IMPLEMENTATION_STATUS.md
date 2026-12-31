@@ -20,7 +20,8 @@ Planned · In Progress · Implemented · Tested · Released
 | Account UI | In Progress | Registration/login/verification/recovery page added at `/account`; UI and APIs not yet verified together |
 | Legal pages | Draft | Terms and Privacy pages are explicitly drafts and need operator/legal review before production |
 | Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, reply, edit/delete, reactions, read markers and 5-second polling; not realtime and not end-to-end encrypted |
-| Contacts | Implemented basic | Authenticated contact list, add by verified username, search and remove; contact sync/import and privacy controls remain |
+| Contacts | Implemented basic | Authenticated contact list, add by verified username, search and remove; contact sync/import remain |
+| Blocking | Implemented basic | Block/unblock by username, blocked-user list and direct-message send enforcement; report/mute/privacy controls remain |
 | Groups and channels | Implemented basic creation | Create group/supergroup/channel with verified username members; channel posting is restricted to owner/admin/moderator; invites, moderation, topics, permissions and public discovery remain |
 | Groups and channels | Schema groundwork | Core conversation/membership tables exist; permissions and API flows not implemented |
 | Calls and stories | Schema groundwork | Tables exist; WebRTC, TURN/SFU, media and lifecycle jobs not implemented |
@@ -41,11 +42,20 @@ Planned · In Progress · Implemented · Tested · Released
 - Added authenticated message edit/delete endpoints and UI controls for a user's own messages.
 - Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.
-- Added contact list/add/remove and basic group/supergroup/channel creation; channel subscriber posting is restricted by role.
+- Added contact list/add/remove, block/unblock management and basic group/supergroup/channel creation; channel subscriber posting is restricted by role and direct messages respect blocks.
 - Added per-user rate limits to message sends, edits, deletes, reactions, contact creation and community creation. Message+conversation timestamp writes and reaction toggles are transactional.
 - Ran read-only SQL smoke checks for the conversation-list, message-list, reaction-list and direct-chat lookup queries against the deployed BDGRAM schema.
 
-## Dependency and release checks\n\n- Next.js is pinned to 15.5.31, the patched 15.x release.\n- Baseline browser security headers are configured (nosniff, frame denial, strict referrer policy, COOP/CORP and restricted Permissions Policy).\n- GitHub Actions CI runs dependency audit, ESLint and a production build on pushes and pull requests to the foundation branch. Latest CI run passed all three checks.\n- Database pools are now created lazily at first request, allowing CI builds to complete without exposing production DATABASE_URL secrets.\n- The CI and Render installs now report 0 dependency vulnerabilities after overriding the transitive PostCSS dependency to 8.5.35. The override is patch-level; Next.js remains on 15.5.31.\n- A committed lockfile is not currently present, so dependency resolution is not fully reproducible.\n\n## Configuration blockers
+## Dependency and release checks
+
+- Next.js is pinned to 15.5.31, the patched 15.x release.
+- Baseline browser security headers are configured (nosniff, frame denial, strict referrer policy, COOP/CORP and restricted Permissions Policy).
+- GitHub Actions CI runs dependency audit, ESLint and a production build on pushes and pull requests to the foundation branch. Latest CI run passed all three checks.
+- Database pools are now created lazily at first request, allowing CI builds to complete without exposing production DATABASE_URL secrets.
+- The CI and Render installs now report 0 dependency vulnerabilities after overriding the transitive PostCSS dependency to 8.5.35. The override is patch-level; Next.js remains on 15.5.31.
+- A committed lockfile is not currently present, so dependency resolution is not fully reproducible.
+
+## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
 - Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `EMAIL_FROM` before OTP delivery can work.
