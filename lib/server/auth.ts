@@ -30,7 +30,9 @@ export async function verifyPassword(hash: string, password: string) {
 
 export async function rateLimit(client: PoolClient, key: string, limit: number, windowSeconds: number) {
   const windowStart = Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds;
-  const result = await client.query(
+  // Use the pool outside the caller's transaction so denied attempts still persist
+  // even when the surrounding authentication transaction rolls back.
+  const result = await db.query(
     `INSERT INTO auth_rate_limits(bucket_key, window_start, attempts)
      VALUES ($1, to_timestamp($2), 1)
      ON CONFLICT(bucket_key, window_start)
