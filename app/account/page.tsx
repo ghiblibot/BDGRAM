@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 
 type Mode = "login" | "register" | "verify" | "forgot" | "reset";
 
@@ -68,8 +69,8 @@ export default function AccountPage() {
   return (
     <main className="site">
       <header className="topbar">
-        <a className="brand" href="/"><span className="brand-mark">B</span> BDGRAM</a>
-        <div className="nav-actions"><span className="status"><i/> ACCOUNT SECURITY</span><a className="switch-note" href="/">Back to preview</a></div>
+        <Link className="brand" href="/"><span className="brand-mark">B</span> BDGRAM</a>
+        <div className="nav-actions"><span className="status"><i/> ACCOUNT SECURITY</span><Link className="switch-note" href="/">Back to preview</Link></div>
       </header>
       <section className="hero" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(320px,440px)" }}>
         <div className="hero-copy">
@@ -99,7 +100,7 @@ export default function AccountPage() {
               {mode === "register" && <div className="agreements">
                 <p className="agreement-title">Required confirmations</p>
                 <label className="check-row"><input type="checkbox" checked={adultConfirmed} onChange={e=>setAdultConfirmed(e.target.checked)}/> I confirm that I am 18 years old or older.</label>
-                <label className="check-row"><input type="checkbox" checked={acceptedPolicies} onChange={e=>setAcceptedPolicies(e.target.checked)}/> I have read and accept the <a href="/legal/terms" target="_blank">Terms</a>, <a href="/legal/privacy" target="_blank">Privacy Policy</a>, Community Guidelines and Security Notice.</label>
+                <label className="check-row"><input type="checkbox" checked={acceptedPolicies} onChange={e=>setAcceptedPolicies(e.target.checked)}/> I have read and accept the <Link href="/legal/terms" target="_blank">Terms</Link>, <Link href="/legal/privacy" target="_blank">Privacy Policy</Link>, Community Guidelines and Security Notice.</label>
               </div>}
               {mode === "login" && <div className="login-options"><span className="check-row">No OTP required for login</span><a href="#" onClick={e=>{e.preventDefault();setMode("forgot");setNotice("");setError("");}}>Forgot password?</a></div>}
               {error && <p role="alert" style={{color:"#ff9292",fontSize:11,lineHeight:1.5}}>{error}</p>}
