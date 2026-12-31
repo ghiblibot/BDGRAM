@@ -53,6 +53,21 @@ BDGRAM is a full-featured messaging application designed to provide the familiar
 - Cot directory/search, My Cots, usage analytics, delivery logs and error logs
 - Bot API-compatible capabilities designed independently for BDGRAM; do not claim compatibility until implemented and tested
 
+
+## Full NFT and animated collectible system
+- A dedicated NFT/Collectibles area with a polished gallery, collection pages, item detail pages, profile display and gifting.
+- Animated NFT media: animated WebP, GIF, APNG, video-based loops and supported vector animation formats such as Lottie where safe and practical.
+- 2D and 3D collectible experiences, including model previews, rotation, lighting, material and background effects where supported by the client device.
+- Animation effects: looping, motion, transitions, glow, particles, shimmer, parallax and tap-triggered interactive states.
+- Optional sound-enabled collectibles with explicit user controls, muted-by-default playback and accessibility alternatives.
+- Animated profile decorations, avatars, cards, gifts, badges, stickers and collection showcases.
+- An NFT/animation creation studio: upload or create artwork, arrange frames/timeline, configure motion and effects, preview, validate, optimize and publish.
+- Media safety: strict file/type/size limits, malware scanning, transcoding, sandboxed animation rendering, metadata validation, moderation and fallback static previews.
+- Accessibility and performance: reduced-motion preference, autoplay controls, low-bandwidth mode, battery-aware playback and graceful fallback on unsupported devices.
+- Collectible metadata and ownership records must clearly distinguish BDGRAM-hosted digital collectibles from independently verifiable on-chain assets.
+- Off-chain free claim/display/gifting can be supported without blockchain fees. Any future on-chain minting or transfer requires explicit network/fee disclosure and secure wallet handling.
+- No buy/sell marketplace, trading, resale, seller/buyer onboarding or investment claims. NFT features are for creation, free claiming, display, gifting and achievements only.
+
 ## Platform and infrastructure
 - Web-first implementation, then Android, iOS and desktop clients
 - API gateway, authentication, messaging/realtime, media, notifications and Cot services
