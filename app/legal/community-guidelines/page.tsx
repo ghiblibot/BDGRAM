@@ -1,0 +1,5 @@
+import Link from "next/link";
+
+export default function PolicyPage() {
+  return <main className="site" style={{padding:"32px 6%"}}><header className="topbar"><Link className="brand" href="/">BDGRAM</Link><Link href="/account">Back to account</Link></header><article style={{maxWidth:820,margin:"40px auto",lineHeight:1.8}}><p className="eyebrow">BDGRAM POLICY · DRAFT</p><h1>Community Guidelines</h1><p><strong>Draft for review — not a final policy.</strong></p><p>BDGRAM is intended to be a safe place for communication and creativity. Do not threaten, harass, stalk, exploit or impersonate others; share private information without permission; distribute malware, scams or illegal content; promote violence; or abuse reporting and platform systems. Respect intellectual property and only upload content you have permission to use. Users can report harmful content. Moderation rules, appeal timelines and enforcement details must be finalized before production launch. This is a draft and not a complete legal policy.</p><p><Link href="/account">Return to BDGRAM account</Link></p></article></main>;
+}
