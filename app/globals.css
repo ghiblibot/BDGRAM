@@ -143,3 +143,15 @@
 
 .load-older{align-self:center;border:1px solid rgba(132,164,220,.2);border-radius:999px;background:rgba(27,51,88,.55);color:#b8cdef;padding:7px 13px;margin:8px auto 14px;font-size:10px;cursor:pointer}
 .load-older:disabled{opacity:.5}
+
+
+.folder-tabs{display:flex;gap:5px;overflow-x:auto;padding:0 12px 7px;scrollbar-width:thin}
+.folder-tabs>button,.folder-tabs>span>button{flex:0 0 auto;border:1px solid rgba(132,164,220,.17);border-radius:999px;background:rgba(17,37,67,.7);color:#a9bfdf;padding:6px 9px;font-size:9px;white-space:nowrap}
+.folder-tabs>button.active,.folder-tabs>span>button.active{background:#294c7d;border-color:#7da8f5;color:#f0f5ff}
+.folder-tabs>span{display:flex;align-items:center;flex:0 0 auto}
+.folder-tabs>span>button{border-radius:999px 0 0 999px}
+.folder-tabs>span>button.folder-delete{border-left:0;border-radius:0 999px 999px 0;padding-left:6px;padding-right:7px;color:#ffb5bd}
+.folder-create{display:flex;gap:6px;padding:0 12px 8px}
+.folder-create input{flex:1;min-width:0;background:#0b1b33;border:1px solid rgba(132,164,220,.17);border-radius:8px;padding:7px 9px;color:#e5efff;font-size:10px}
+.folder-create button{border:0;border-radius:8px;background:#294c7d;color:#e5efff;padding:6px 10px}
+.conversation-folder-select{max-width:100px;background:#132c4d;border:1px solid rgba(132,164,220,.22);border-radius:7px;color:#dce8ff;padding:6px;font-size:9px}
