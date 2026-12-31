@@ -103,3 +103,20 @@
 .cot-item>div:last-child{display:flex;flex-direction:column;gap:5px}
 .cot-item button{border:1px solid rgba(132,164,220,.2);border-radius:7px;background:#1d3964;color:#dce8ff;padding:6px 8px;font-size:9px}
 .cot-item button:disabled{opacity:.35}
+
+
+.moon-panel{display:flex;flex-direction:column;gap:12px;padding:14px;overflow:auto}
+.moon-balance{display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px 14px;border:1px solid rgba(151,178,235,.22);border-radius:15px;background:linear-gradient(145deg,rgba(42,69,116,.55),rgba(12,29,55,.8))}
+.moon-balance>span{font-size:30px}
+.moon-balance>small{font-size:9px;letter-spacing:1.4px;color:#a8bfeb}
+.moon-balance>b{font-size:25px;color:#f1f5ff}
+.moon-balance>p{font-size:10px;color:#9db2d4;text-align:center;max-width:300px;margin:0}
+.moon-history{display:flex;flex-direction:column;gap:8px}
+.moon-history>b{font-size:13px;color:#e5edff}
+.moon-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid rgba(132,164,220,.14);border-radius:9px}
+.moon-entry>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.moon-entry b{font-size:11px;color:#dce8ff;text-transform:capitalize}
+.moon-entry small{font-size:9px;color:#91a8ce;overflow-wrap:anywhere}
+.moon-entry strong{font-size:11px;white-space:nowrap}
+.moon-entry .positive{color:#8de0b0}
+.moon-entry .negative{color:#ffb2b8}
