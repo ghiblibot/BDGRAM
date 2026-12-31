@@ -27,7 +27,7 @@ Planned · In Progress · Implemented · Tested · Released
 | Calls and stories | Schema groundwork | Tables exist; WebRTC, TURN/SFU, media and lifecycle jobs not implemented |
 | Collectibles | Schema groundwork | Collection schema exists; assets, 3D renderer, ownership and gifting flows not implemented |
 | Moon wallet and Premium | Schema groundwork | Ledger/subscription tables exist; payment/admin credit APIs not implemented |
-| Cotfather / Cots | Schema groundwork | Cot account table exists; token lifecycle and bot API not implemented |
+| Cotfather / Cots | Implemented basic slice | Create/list/rotate/revoke Cot accounts, one-time hashed bearer tokens, `getMe` and `sendMessage`; commands, updates, webhooks, inline mode, group/channel controls and analytics remain |
 | Render preview deployment | Auto-deploying | Latest source changes are deploying; only mark live after checking the exact latest deployment ID |
 
 ## Support contact
@@ -42,7 +42,7 @@ Planned · In Progress · Implemented · Tested · Released
 - Added authenticated message edit/delete endpoints and UI controls for a user's own messages.
 - Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.
-- Added contact list/add/remove, block/unblock management and community member APIs for add/remove/leave and owner role assignment; channel subscriber posting is restricted by role and direct messages respect blocks.\n- Added archive/unarchive, pin/unpin, mute/unmute controls with a separate archived inbox.\n- Added text message forwarding with membership checks and poll creation/voting (single-choice and multiple-choice) backed by new `polls`, `poll_options` and `poll_votes` tables in migration 0004.
+- Added contact list/add/remove, block/unblock management and community member APIs for add/remove/leave and owner role assignment; channel subscriber posting is restricted by role and direct messages respect blocks.\n- Added archive/unarchive, pin/unpin, mute/unmute controls with a separate archived inbox.\n- Added Cot account management with one-time token generation/rotation/revocation and initial authenticated `getMe`/`sendMessage` API methods; Cot messages carry a separate sender identity.\n- Added text message forwarding with membership checks and poll creation/voting (single-choice and multiple-choice) backed by new `polls`, `poll_options` and `poll_votes` tables in migration 0004.
 - Added per-user rate limits to message sends, edits, deletes, reactions, contact creation and community creation. Message+conversation timestamp writes and reaction toggles are transactional.
 - Ran read-only SQL smoke checks for conversation lists, archived filters, member lists, polls, poll votes, message lists, reactions, direct-chat lookup, contacts and block checks against the deployed BDGRAM schema.
 
