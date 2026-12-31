@@ -21,8 +21,8 @@ export async function POST(request: Request) {
     if (!accepted) throw new AuthError(400, "You must accept the required BDGRAM policies.");
     await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-      await rateLimit(client, `register-ip:${ip}`, 20, 3600);
-      await rateLimit(client, `register:${email}`, 5, 3600);
+      await rateLimit(`register-ip:${ip}`, 20, 3600);
+      await rateLimit(`register:${email}`, 5, 3600);
       const passwordHash = await hashPassword(password);
       const existing = await client.query("SELECT id, email_verified_at FROM users WHERE email_normalized = $1 FOR UPDATE", [email]);
       let userId: string;
