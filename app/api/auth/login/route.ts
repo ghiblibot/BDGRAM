@@ -26,6 +26,6 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
-    return NextResponse.json({ ok: false, message: status === 500 ? "Sign in is temporarily unavailable." : error.message }, { status });
+    return NextResponse.json({ ok: false, message: status === 500 ? "Sign in is temporarily unavailable." : (error instanceof Error ? error.message : "Request failed.") }, { status });
   }
 }
