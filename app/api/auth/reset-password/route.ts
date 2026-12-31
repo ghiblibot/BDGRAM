@@ -13,11 +13,11 @@ export async function POST(request: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) throw new AuthError(400, "Enter your email and six-digit recovery code.");
     if (password.length < 12 || password.length > 128) throw new AuthError(400, "Password must be at least 12 characters.");
     if (password !== confirmPassword) throw new AuthError(400, "Passwords do not match.");
-    const passwordHash = await hashPassword(password);
     const reset = await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
       await rateLimit(client, `reset-ip:${ip}`, 20, 900);
       await rateLimit(client, `reset:${email}`, 5, 900);
+      const passwordHash = await hashPassword(password);
       const consumed = await consumeOtp(client, email, "password_reset", otp);
       if (!consumed) return false;
       const updated = await client.query("UPDATE users SET password_hash=$2, updated_at=now() WHERE email_normalized=$1 AND email_verified_at IS NOT NULL RETURNING id", [email, passwordHash]);
