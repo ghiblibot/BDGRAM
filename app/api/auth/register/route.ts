@@ -19,12 +19,11 @@ export async function POST(request: Request) {
     if (password !== confirmPassword) throw new AuthError(400, "Passwords do not match.");
     if (!adultConfirmed) throw new AuthError(400, "You must confirm that you are 18 or older.");
     if (!accepted) throw new AuthError(400, "You must accept the required BDGRAM policies.");
-    const passwordHash = await hashPassword(password);
-
     await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
       await rateLimit(client, `register-ip:${ip}`, 20, 3600);
       await rateLimit(client, `register:${email}`, 5, 3600);
+      const passwordHash = await hashPassword(password);
       const existing = await client.query("SELECT id, email_verified_at FROM users WHERE email_normalized = $1 FOR UPDATE", [email]);
       let userId: string;
       if (existing.rowCount) {
