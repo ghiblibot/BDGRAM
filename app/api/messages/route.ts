@@ -40,8 +40,16 @@ export async function POST(request: Request) {
     if (!/^[0-9a-f-]{36}$/i.test(conversationId) || !message || message.length > 10000) {
       return NextResponse.json({ ok: false, message: "Enter a message up to 10,000 characters." }, { status: 400 });
     }
-    const membership = await db.query("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [conversationId, user.id]);
+    const membership = await db.query(
+      `SELECT cm.role, c.kind FROM conversation_members cm
+       JOIN conversations c ON c.id=cm.conversation_id
+       WHERE cm.conversation_id=$1 AND cm.user_id=$2`,
+      [conversationId, user.id],
+    );
     if (!membership.rowCount) return NextResponse.json({ ok: false, message: "Conversation not found." }, { status: 404 });
+    if (membership.rows[0].kind === "channel" && !["owner", "admin", "moderator"].includes(membership.rows[0].role)) {
+      return NextResponse.json({ ok: false, message: "Only channel administrators can post here." }, { status: 403 });
+    }
     if (replyToId) {
       const reply = await db.query("SELECT 1 FROM messages WHERE id=$1 AND conversation_id=$2 AND deleted_at IS NULL", [replyToId, conversationId]);
       if (!reply.rowCount) return NextResponse.json({ ok: false, message: "Reply target not found." }, { status: 400 });
