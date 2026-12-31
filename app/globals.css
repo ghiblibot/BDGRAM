@@ -19,3 +19,7 @@
 .message-reactions .reaction,.message-reactions .reaction-add{border:1px solid rgba(132,164,220,.22);background:rgba(20,42,79,.55);color:#dce8ff;border-radius:999px;padding:3px 8px;font-size:12px;cursor:pointer}
 .message-reactions .reaction.active{border-color:#7da8f5;background:rgba(57,103,183,.35)}
 .message-reactions .reaction-add{opacity:.7}
+
+.message-actions{display:flex;gap:8px;margin-top:6px}
+.message-actions button{border:0;background:transparent;color:#9fb9e5;font-size:11px;padding:2px 0;cursor:pointer}
+.message-actions button:hover{color:#fff;text-decoration:underline}
