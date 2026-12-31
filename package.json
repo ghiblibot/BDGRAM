@@ -23,5 +23,8 @@
     "eslint-config-next": "15.5.31",
     "typescript": "^5.8.2",
     "@types/pg": "^8.15.5"
+  },
+  "overrides": {
+    "postcss": "8.5.35"
   }
 }
