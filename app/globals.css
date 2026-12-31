@@ -72,3 +72,16 @@
 
 
 .forwarded-label{font-size:10px;color:#9bb8e9;margin-bottom:5px}
+
+
+.poll-toggle{border:0;background:transparent;color:#a9c3ed;font-size:17px;padding:0 7px;cursor:pointer}
+.poll-create{display:flex;flex-direction:column;gap:8px;padding:12px;margin:0 12px 8px;border:1px solid rgba(132,164,220,.2);border-radius:12px;background:rgba(13,32,60,.8)}
+.poll-create>input,.poll-create textarea{width:100%;background:#0b1b33;border:1px solid rgba(132,164,220,.2);border-radius:8px;padding:9px;color:#e5efff;font:inherit;font-size:12px;resize:vertical}
+.poll-create label{display:flex;align-items:center;gap:7px;color:#b8c9e5;font-size:11px}
+.poll-create>button{align-self:flex-start;border:0;border-radius:8px;background:#315b9b;color:#fff;padding:8px 12px;font-size:11px}
+.poll-card{display:flex;flex-direction:column;gap:7px;min-width:220px}
+.poll-card>b{font-size:13px;color:#edf4ff}
+.poll-option{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(142,174,225,.25);background:rgba(34,62,104,.28);color:#dce9ff;border-radius:8px;padding:8px 10px;text-align:left;font-size:11px;cursor:pointer}
+.poll-option.selected{border-color:#7da8f5;background:rgba(77,117,184,.35)}
+.poll-option span{font-size:10px;color:#9db8e4;white-space:nowrap}
+.poll-card>small{font-size:9px;color:#9ab0d2}
