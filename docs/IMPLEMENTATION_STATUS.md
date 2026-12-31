@@ -8,31 +8,31 @@ Planned · In Progress · Implemented · Tested · Released
 | Area | Status | Notes |
 |---|---|---|
 | Product blueprint | Implemented | Product scope, technical plan and Telegram-parity scope documented |
-| Web application shell | In Progress | Responsive navy shell, navigation, local demo messages, profile sidebar, Moon/Collectibles entry points; still frontend preview |
+| Web application shell | Implemented (web beta) | Responsive navy shell, account-aware chat UI, settings, profile sidebar, Moon/Collectibles placeholders; not a full Telegram replacement yet |
 | Dedicated PostgreSQL database | Implemented | Neon project `BDGRAM`, database `bdgram`, Singapore region; foundation migrations 0001 and 0002 applied |
 | Database smoke check | Tested | Confirmed 26 public tables and all 10 checked core tables exist |
-| Registration API | In Progress | Email/password, confirmation, 18+ confirmation, policy acceptance, Argon2id hashing and OTP issue route added; not end-to-end tested |
-| Email verification API | In Progress | Six-digit OTP, hashed at rest, single-use, 24-hour expiry; requires configured Resend credentials |
+| Registration API | Implemented, email-blocked | Email/password confirmation, 18+ confirmation, policy acceptance, Argon2id; Resend sender configuration is still required and no end-to-end signup test has passed |
+| Email verification API | Implemented, email-blocked | Six-digit OTP, HMAC-hashed, single-use, 24-hour expiry; verification attempts are rate-limited; requires configured Resend credentials |
 | Shared OTP throttle | Implemented in code/schema | Transaction advisory lock and shared per-email 24-hour check across registration and password recovery |
-| Login API | In Progress | Email/password only, Argon2id verify, database-backed 30-day session and HttpOnly cookie; not end-to-end tested |
+| Login API | Implemented, unverified end-to-end | Email/password only, Argon2id verify, database-backed 30-day session and HttpOnly cookie; requires live account-flow tests |
 | Password recovery API | In Progress | Forgot/reset endpoints and session revocation added; requires email provider and tests |
-| Auth rate limits | Implemented in schema/code | Database fixed-window counters for registration, login, recovery and reset; cleanup job and IP/device throttles still needed |
+| Auth rate limits | Implemented in code/schema | Independent rate-limit pool ensures denied attempts persist outside rolled-back auth transactions; registration/login/recovery/reset/verification limits included; retention cleanup remains |
 | Account UI | In Progress | Registration/login/verification/recovery page added at `/account`; UI and APIs not yet verified together |
 | Legal pages | Draft | Terms and Privacy pages are explicitly drafts and need operator/legal review before production |
-| Persistent messaging | Planned | Current chat is local component state; no realtime delivery or encryption |
+| Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, edit/delete, reactions, read markers and 5-second polling; not realtime and not end-to-end encrypted |
 | Groups and channels | Schema groundwork | Core conversation/membership tables exist; permissions and API flows not implemented |
 | Calls and stories | Schema groundwork | Tables exist; WebRTC, TURN/SFU, media and lifecycle jobs not implemented |
 | Collectibles | Schema groundwork | Collection schema exists; assets, 3D renderer, ownership and gifting flows not implemented |
 | Moon wallet and Premium | Schema groundwork | Ledger/subscription tables exist; payment/admin credit APIs not implemented |
 | Cotfather / Cots | Schema groundwork | Cot account table exists; token lifecycle and bot API not implemented |
-| Render preview deployment | Live on previous verified commit | Latest new code commits are auto-deploying; confirm latest deploy before calling the new auth code live |
+| Render preview deployment | Auto-deploying | Latest confirmed Live build is earlier than the newest source commit; verify latest deployment before release claims |
 
 ## Support contact
 
 - Public BDGRAM support email: `qx.mubin.bd@gmail.com`.
 - This is a support contact only; it is not a verified transactional sender and must not be used as `EMAIL_FROM` unless the sending provider verifies it.
 
-## Configuration blockers
+## Latest code-audit fixes (2026-12-31)\n\n- Fixed auth rate-limit persistence so failed/denied attempts are not lost when the auth transaction rolls back. Rate limiting uses a small isolated PostgreSQL pool to avoid exhausting the main transaction pool.\n- Added rate limiting to email OTP verification attempts.\n- Added authenticated message edit/delete endpoints and UI controls for a user's own messages.\n- Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.\n- Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.\n- Ran read-only SQL smoke checks for the conversation-list, message-list, reaction-list and direct-chat lookup queries against the deployed BDGRAM schema.\n\n## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
 - Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `EMAIL_FROM` before OTP delivery can work.
