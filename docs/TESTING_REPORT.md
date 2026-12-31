@@ -30,10 +30,11 @@ Date: 2026-12-31
 - Added OTP verification attempt limits.
 - Added authenticated edit/delete operations for the sender's own text messages and reaction controls.
 - Added contact list/add/remove endpoints and basic group/supergroup/channel creation, including channel posting-role enforcement.
+- Added per-user rate limits to message, reaction, contact-create and community-create operations. Message insert + conversation timestamp update and reaction toggles now run in transactions.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames after confirming no existing collisions.
 - Executed read-only SQL smoke checks against the BDGRAM schema for the exact conversation-list, message-list, reaction-list, direct-chat lookup, contact lookup and channel-role query shapes; all returned successfully.
 - Verified that the three case-insensitive username indexes exist in the BDGRAM database.
-- The newest Render build is still in progress at the time this report is being updated. An earlier build completed Next.js compilation, type checking and static page generation, but emitted a React hook dependency warning that has since been fixed in source.
+- A Render build for the latest typed rate-limit error fix completed successfully. A newer source commit adds atomic message/reaction writes and removes a misleading hardcoded database-health label; its deployment is queued/in progress and must be checked before calling those newest changes Live. The React hook dependency warning has been fixed.
 
 ## Not yet verified / blocked
 
