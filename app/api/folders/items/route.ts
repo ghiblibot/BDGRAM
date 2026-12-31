@@ -20,7 +20,7 @@ export async function POST(request:Request) {
       if(!folder.rowCount) return NextResponse.json({ok:false,message:"Folder not found."},{status:404});
     }
     await db.query("DELETE FROM conversation_folder_items fi USING conversation_folders f WHERE fi.folder_id=f.id AND f.user_id=$1 AND fi.conversation_id=$2",[user.id,conversationId]);
-    if(folderId) await db.query("INSERT INTO conversation_folder_items(folder_id,conversation_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[folderId,conversationId]);
+    if(folderId) await db.query("INSERT INTO conversation_folder_items(folder_id,conversation_id,user_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[folderId,conversationId,user.id]);
     return NextResponse.json({ok:true});
   } catch(error) {
     const status=error instanceof AuthError?error.status:500;
