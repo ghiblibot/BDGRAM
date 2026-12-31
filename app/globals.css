@@ -120,3 +120,13 @@
 .moon-entry strong{font-size:11px;white-space:nowrap}
 .moon-entry .positive{color:#8de0b0}
 .moon-entry .negative{color:#ffb2b8}
+
+
+.session-panel{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin-top:16px;text-align:left}
+.session-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.session-title>b{font-size:13px;color:#dce8ff}
+.session-title button,.session-item button{border:1px solid rgba(132,164,220,.2);border-radius:7px;background:#1d3964;color:#dce8ff;padding:6px 8px;font-size:9px}
+.session-item{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 10px;border:1px solid rgba(132,164,220,.14);border-radius:9px}
+.session-item>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.session-item b{font-size:10px;color:#e0eaff}
+.session-item small{font-size:9px;color:#8fa8d0;overflow-wrap:anywhere}
