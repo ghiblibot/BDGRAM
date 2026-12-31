@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
+import { withTransaction } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -61,24 +62,29 @@ export async function POST(request: Request) {
       [user.id, peer.id],
     );
     if (blocked.rowCount) return NextResponse.json({ ok: false, message: "This conversation cannot be started." }, { status: 403 });
-    const existing = await db.query(
-      `SELECT mine.conversation_id AS id FROM conversation_members mine
-       JOIN conversations c ON c.id=mine.conversation_id AND c.kind='direct'
-       JOIN conversation_members other_member ON other_member.conversation_id=c.id AND other_member.user_id=$2
-       WHERE mine.user_id=$1 LIMIT 1`,
-      [user.id, peer.id],
-    );
-    if (existing.rowCount) return NextResponse.json({ ok: true, conversationId: existing.rows[0].id, peer });
-    const created = await db.query(
-      `INSERT INTO conversations(kind, created_by) VALUES('direct',$1) RETURNING id`,
-      [user.id],
-    );
-    const conversationId = created.rows[0].id;
-    await db.query(
-      "INSERT INTO conversation_members(conversation_id,user_id,role) VALUES ($1,$2,'member'),($1,$3,'member')",
-      [conversationId, user.id, peer.id],
-    );
-    return NextResponse.json({ ok: true, conversationId, peer }, { status: 201 });
+    const conversationId = await withTransaction(async client => {
+      const lockKey = [user.id, peer.id].sort().join(":");
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [lockKey]);
+      const existing = await client.query(
+        `SELECT mine.conversation_id AS id FROM conversation_members mine
+         JOIN conversations c ON c.id=mine.conversation_id AND c.kind='direct'
+         JOIN conversation_members other_member ON other_member.conversation_id=c.id AND other_member.user_id=$2
+         WHERE mine.user_id=$1 LIMIT 1`,
+        [user.id, peer.id],
+      );
+      if (existing.rowCount) return existing.rows[0].id as string;
+      const created = await client.query(
+        "INSERT INTO conversations(kind, created_by) VALUES('direct',$1) RETURNING id",
+        [user.id],
+      );
+      const id = created.rows[0].id as string;
+      await client.query(
+        "INSERT INTO conversation_members(conversation_id,user_id,role) VALUES ($1,$2,'member'),($1,$3,'member')",
+        [id, user.id, peer.id],
+      );
+      return id;
+    });
+    return NextResponse.json({ ok: true, conversationId, peer });
   } catch {
     return NextResponse.json({ ok: false, message: "Could not create the conversation." }, { status: 500 });
   }
