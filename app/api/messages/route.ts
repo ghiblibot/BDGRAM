@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/server/db";
+import { getRequestUser } from "@/lib/server/request-user";
+
+export const runtime = "nodejs";
+
+export async function GET(request: Request) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  const url = new URL(request.url);
+  const conversationId = url.searchParams.get("conversationId") ?? "";
+  if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return NextResponse.json({ ok: false, message: "Invalid conversation." }, { status: 400 });
+  const membership = await db.query("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [conversationId, user.id]);
+  if (!membership.rowCount) return NextResponse.json({ ok: false, message: "Conversation not found." }, { status: 404 });
+  const result = await db.query(
+    `SELECT m.id, m.sender_id, m.kind, m.body, m.reply_to_id, m.edited_at, m.created_at,
+            u.display_name AS sender_name
+     FROM messages m LEFT JOIN users u ON u.id=m.sender_id
+     WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
+     ORDER BY m.created_at DESC LIMIT 100`,
+    [conversationId],
+  );
+  return NextResponse.json({ ok: true, messages: result.rows.reverse() });
+}
+
+export async function POST(request: Request) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const conversationId = String(body.conversationId ?? "");
+    const message = String(body.body ?? "").trim();
+    const replyToId = body.replyToId ? String(body.replyToId) : null;
+    if (!/^[0-9a-f-]{36}$/i.test(conversationId) || !message || message.length > 10000) {
+      return NextResponse.json({ ok: false, message: "Enter a message up to 10,000 characters." }, { status: 400 });
+    }
+    const membership = await db.query("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [conversationId, user.id]);
+    if (!membership.rowCount) return NextResponse.json({ ok: false, message: "Conversation not found." }, { status: 404 });
+    if (replyToId) {
+      const reply = await db.query("SELECT 1 FROM messages WHERE id=$1 AND conversation_id=$2 AND deleted_at IS NULL", [replyToId, conversationId]);
+      if (!reply.rowCount) return NextResponse.json({ ok: false, message: "Reply target not found." }, { status: 400 });
+    }
+    const result = await db.query(
+      `INSERT INTO messages(conversation_id,sender_id,kind,body,reply_to_id)
+       VALUES($1,$2,'text',$3,$4)
+       RETURNING id, sender_id, kind, body, reply_to_id, created_at`,
+      [conversationId, user.id, message, replyToId],
+    );
+    await db.query("UPDATE conversations SET updated_at=now() WHERE id=$1", [conversationId]);
+    return NextResponse.json({ ok: true, message: result.rows[0] }, { status: 201 });
+  } catch {
+    return NextResponse.json({ ok: false, message: "Could not send the message." }, { status: 500 });
+  }
+}
