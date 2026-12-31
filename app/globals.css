@@ -29,3 +29,11 @@
 .contact-actions{display:flex;gap:6px}
 .contact-actions button{border:1px solid rgba(132,164,220,.22);background:rgba(20,42,79,.55);color:#dce8ff;border-radius:8px;padding:6px 8px;font-size:11px;cursor:pointer}
 .contact-actions button:hover{background:rgba(57,103,183,.35)}
+
+
+.community-form{display:flex;flex-direction:column;gap:7px;padding:0 16px 12px;border-bottom:1px solid rgba(132,164,220,.12)}
+.community-form-row{display:flex;gap:6px}
+.community-form input,.community-form select{min-width:0;width:100%;border:1px solid rgba(132,164,220,.18);background:rgba(7,18,39,.55);color:#dce8ff;border-radius:9px;padding:9px;font:inherit;font-size:11px}
+.community-form select{max-width:104px}
+.community-form>button{align-self:flex-start;border:1px solid rgba(132,164,220,.25);background:rgba(57,103,183,.22);color:#dce8ff;border-radius:9px;padding:7px 11px;font-size:11px;cursor:pointer}
+.community-form button:disabled{opacity:.45;cursor:not-allowed}
