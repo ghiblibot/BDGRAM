@@ -13,8 +13,8 @@ export async function POST(request: Request) {
     }
     const verified = await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-      await rateLimit(client, `verify-ip:${ip}`, 20, 900);
-      await rateLimit(client, `verify-email:${email}`, 10, 900);
+      await rateLimit(`verify-ip:${ip}`, 20, 900);
+      await rateLimit(`verify-email:${email}`, 10, 900);
       const consumed = await consumeOtp(client, email, "registration", otp);
       if (!consumed) return false;
       const updated = await client.query(
