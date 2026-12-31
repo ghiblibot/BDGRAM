@@ -127,3 +127,14 @@ BDGRAM is a full-featured messaging application designed to provide the familiar
 - Group/channel profile surfaces may display collectibles only where the relevant owner/admin has permission to manage that surface.
 - Give users per-surface visibility controls (public, contacts, members, or private where applicable), plus hide/remove controls. Respect block lists, privacy settings and moderation.
 - Clearly distinguish a user's verified ownership/claim record from a decorative display or externally linked item; never imply ownership from an image alone.
+
+
+## BDGRAM Moon virtual currency (Stars replacement)
+- Use **BDGRAM Moon** (display name: **Moon**) as BDGRAM's own in-app virtual currency in place of Telegram Stars terminology and UI.
+- Do not label this currency as Telegram Stars, use Telegram Stars branding, or imply that BDGRAM Moon is redeemable for or interchangeable with Telegram Stars.
+- Users obtain Moon by purchasing it from BDGRAM administrators through a separately managed top-up/purchase flow. Admins can configure Moon packages, prices, supported payment methods and availability; actual prices and payment methods must be set by the BDGRAM owner/admin and must not be invented in code or UI.
+- Provide a user Moon balance and transaction history, with clear records for purchases, admin-approved credits, spending, refunds/adjustments and timestamps.
+- Provide an admin panel to review purchase requests/proofs, approve or reject them, credit Moon exactly once, configure packages and inspect an auditable transaction ledger. Enforce idempotency and role-based access so duplicate approvals cannot credit twice.
+- Display Moon balance and Moon costs clearly before any user confirms a paid action. Never deduct Moon without explicit confirmation.
+- Keep Moon separate from NFT ownership and from any real-money balance. Do not imply that Moon is cash, withdrawable, transferable, or has cash value unless a separately reviewed policy and compliant implementation explicitly establish that.
+- Any Moon-based feature or price must be configurable; do not assume NFT purchase/trading is enabled. Existing no-marketplace/no-NFT-resale constraints remain in force.
