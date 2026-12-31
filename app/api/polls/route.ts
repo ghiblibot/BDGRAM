@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     if(action==="vote") {
       await rateLimit(`poll-vote:${user.id}`,60,60);
       const pollId=String(body.pollId??"");
-      const optionIds=Array.isArray(body.optionIds)?[...new Set(body.optionIds.map((v:unknown)=>String(v)))]:[];
+      const optionIds: string[]=Array.isArray(body.optionIds)?body.optionIds.map((v:unknown)=>String(v)).filter((id:string,index:number,all:string[])=>all.indexOf(id)===index):[];
       if(!/^[0-9a-f-]{36}$/i.test(pollId)||optionIds.length<1||optionIds.length>10||optionIds.some((id:string)=>!/^[0-9a-f-]{36}$/i.test(id))) return NextResponse.json({ok:false,message:"Choose one or more valid poll options."},{status:400});
       const poll=await db.query(
         `SELECT p.id,p.allows_multiple,p.closes_at,m.conversation_id
