@@ -21,13 +21,15 @@ export async function GET(request: Request) {
   }
   const includeArchived = new URL(request.url).searchParams.get("archived") === "1";
   const result = await db.query(
-    `SELECT c.id, c.kind, c.title, c.username, c.updated_at, mine.archived_at, mine.pinned_at, mine.muted_until,
+    `SELECT c.id, c.kind, c.title, c.username, c.updated_at, mine.archived_at, mine.pinned_at, mine.muted_until, f.id AS folder_id,
             CASE WHEN c.kind = 'direct' THEN peer.display_name ELSE COALESCE(c.title, 'Untitled conversation') END AS display_name,
             CASE WHEN c.kind = 'direct' THEN peer.username ELSE c.username END AS display_username,
             latest.body AS last_message, latest.created_at AS last_message_at,
             COALESCE(unread.unread_count, 0)::int AS unread_count
      FROM conversation_members mine
      JOIN conversations c ON c.id = mine.conversation_id
+     LEFT JOIN conversation_folder_items fi ON fi.conversation_id=c.id AND fi.user_id=mine.user_id
+     LEFT JOIN conversation_folders f ON f.id=fi.folder_id AND f.user_id=mine.user_id
      LEFT JOIN LATERAL (
        SELECT u.display_name, u.username
        FROM conversation_members other_member
