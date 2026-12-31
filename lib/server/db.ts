@@ -3,41 +3,45 @@ import { Pool } from "pg";
 
 declare global {
   var bdgramPool: Pool | undefined;
-}
-
-function createPool() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL is not configured.");
-  return new Pool({
-    connectionString,
-    max: 5,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 10_000,
-    application_name: "bdgram-web",
-  });
-}
-
-export const db = globalThis.bdgramPool ?? createPool();
-if (process.env.NODE_ENV !== "production") globalThis.bdgramPool = db;
-
-
-declare global {
   var bdgramRateLimitPool: Pool | undefined;
 }
 
-function createRateLimitPool() {
+function createPool(applicationName: string, max: number) {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not configured.");
   return new Pool({
     connectionString,
-    max: 2,
+    max,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
-    application_name: "bdgram-rate-limits",
+    application_name: applicationName,
   });
 }
 
-// Kept separate from transaction connections so concurrent auth transactions
-// cannot exhaust the main pool while waiting for rate-limit writes.
-export const rateLimitDb = globalThis.bdgramRateLimitPool ?? createRateLimitPool();
-if (process.env.NODE_ENV !== "production") globalThis.bdgramRateLimitPool = rateLimitDb;
+function getMainPool() {
+  if (!globalThis.bdgramPool) globalThis.bdgramPool = createPool("bdgram-web", 5);
+  return globalThis.bdgramPool;
+}
+
+function getRateLimitPool() {
+  if (!globalThis.bdgramRateLimitPool) globalThis.bdgramRateLimitPool = createPool("bdgram-rate-limits", 2);
+  return globalThis.bdgramRateLimitPool;
+}
+
+// Pools are created lazily on first database use, not during Next.js build-time
+// route collection. This keeps CI builds independent from production secrets.
+export const db = new Proxy({} as Pool, {
+  get(_target, property) {
+    const pool = getMainPool();
+    const value = Reflect.get(pool, property, pool) as unknown;
+    return typeof value === "function" ? value.bind(pool) : value;
+  },
+});
+
+export const rateLimitDb = new Proxy({} as Pool, {
+  get(_target, property) {
+    const pool = getRateLimitPool();
+    const value = Reflect.get(pool, property, pool) as unknown;
+    return typeof value === "function" ? value.bind(pool) : value;
+  },
+});
