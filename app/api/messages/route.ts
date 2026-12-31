@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const membership = await db.query("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [conversationId, user.id]);
   if (!membership.rowCount) return NextResponse.json({ ok: false, message: "Conversation not found." }, { status: 404 });
   const result = await db.query(
-    `SELECT m.id, m.sender_id, m.kind, m.body, m.reply_to_id, m.edited_at, m.created_at,
+    `SELECT m.id, m.sender_id, m.kind, m.body, m.reply_to_id, m.forwarded_from_id, m.edited_at, m.created_at,
             u.display_name AS sender_name
      FROM messages m LEFT JOIN users u ON u.id=m.sender_id
      WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
@@ -39,6 +39,40 @@ export async function POST(request: Request) {
     const conversationId = String(body.conversationId ?? "");
     const message = String(body.body ?? "").trim();
     const replyToId = body.replyToId ? String(body.replyToId) : null;
+    const forwardMessageId = body.forwardMessageId ? String(body.forwardMessageId) : null;
+    if (forwardMessageId) {
+      if (!/^[0-9a-f-]{36}$/i.test(conversationId) || !/^[0-9a-f-]{36}$/i.test(forwardMessageId)) return NextResponse.json({ ok: false, message: "Invalid message or conversation." }, { status: 400 });
+      const destination = await db.query("SELECT cm.role,c.kind FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.conversation_id=$1 AND cm.user_id=$2", [conversationId,user.id]);
+      if (!destination.rowCount) return NextResponse.json({ ok: false, message: "Destination conversation not found." }, { status: 404 });
+      if (destination.rows[0].kind === "channel" && !["owner","admin","moderator"].includes(destination.rows[0].role)) return NextResponse.json({ ok: false, message: "Only channel administrators can post here." }, { status: 403 });
+      const source = await db.query(
+        `SELECT m.id,m.body,m.kind,m.sender_id,u.display_name AS sender_name
+         FROM messages m LEFT JOIN users u ON u.id=m.sender_id
+         JOIN conversation_members cm ON cm.conversation_id=m.conversation_id AND cm.user_id=$2
+         WHERE m.id=$1 AND m.deleted_at IS NULL AND m.kind='text' LIMIT 1`,
+        [forwardMessageId,user.id],
+      );
+      if (!source.rowCount) return NextResponse.json({ ok: false, message: "Only accessible text messages can be forwarded." }, { status: 404 });
+      if (destination.rows[0].kind === "direct") {
+        const blocked = await db.query(
+          `SELECT 1 FROM conversation_members peer JOIN user_blocks b
+           ON (b.blocker_id=$2 AND b.blocked_id=peer.user_id) OR (b.blocker_id=peer.user_id AND b.blocked_id=$2)
+           WHERE peer.conversation_id=$1 AND peer.user_id<>$2 LIMIT 1`,
+          [conversationId,user.id],
+        );
+        if (blocked.rowCount) return NextResponse.json({ ok: false, message: "Messaging is unavailable because this conversation is blocked." }, { status: 403 });
+      }
+      const forwarded = await withTransaction(async client => {
+        const result = await client.query(
+          `INSERT INTO messages(conversation_id,sender_id,kind,body,forwarded_from_id)
+           VALUES($1,$2,'text',$3,$4) RETURNING id,sender_id,kind,body,forwarded_from_id,created_at`,
+          [conversationId,user.id,source.rows[0].body,forwardMessageId],
+        );
+        await client.query("UPDATE conversations SET updated_at=now() WHERE id=$1",[conversationId]);
+        return result.rows[0];
+      });
+      return NextResponse.json({ok:true,message:forwarded},{status:201});
+    }
     if (!/^[0-9a-f-]{36}$/i.test(conversationId) || !message || message.length > 10000) {
       return NextResponse.json({ ok: false, message: "Enter a message up to 10,000 characters." }, { status: 400 });
     }
