@@ -66,3 +66,6 @@
 .community-member small{font-size:9px;color:#8fa8d0}
 .community-member select{max-width:92px;background:#102543;color:#dce8ff;border:1px solid rgba(132,164,220,.2);border-radius:7px;padding:5px;font-size:9px}
 .community-member button:disabled,.community-manage button:disabled{opacity:.4}
+
+
+.community-manage .leave-community{align-self:flex-start;border:1px solid rgba(232,119,129,.32);border-radius:8px;background:rgba(125,38,48,.18);color:#ffb7bf;padding:7px 10px;font-size:10px}
