@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
-import { AuthError, rateLimit } from "@/lib/server/auth";
+import { AuthError, rateLimit, withTransaction } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -56,14 +56,17 @@ export async function POST(request: Request) {
       const reply = await db.query("SELECT 1 FROM messages WHERE id=$1 AND conversation_id=$2 AND deleted_at IS NULL", [replyToId, conversationId]);
       if (!reply.rowCount) return NextResponse.json({ ok: false, message: "Reply target not found." }, { status: 400 });
     }
-    const result = await db.query(
-      `INSERT INTO messages(conversation_id,sender_id,kind,body,reply_to_id)
-       VALUES($1,$2,'text',$3,$4)
-       RETURNING id, sender_id, kind, body, reply_to_id, created_at`,
-      [conversationId, user.id, message, replyToId],
-    );
-    await db.query("UPDATE conversations SET updated_at=now() WHERE id=$1", [conversationId]);
-    return NextResponse.json({ ok: true, message: result.rows[0] }, { status: 201 });
+    const created = await withTransaction(async client => {
+      const result = await client.query(
+        `INSERT INTO messages(conversation_id,sender_id,kind,body,reply_to_id)
+         VALUES($1,$2,'text',$3,$4)
+         RETURNING id, sender_id, kind, body, reply_to_id, created_at`,
+        [conversationId, user.id, message, replyToId],
+      );
+      await client.query("UPDATE conversations SET updated_at=now() WHERE id=$1", [conversationId]);
+      return result.rows[0];
+    });
+    return NextResponse.json({ ok: true, message: created }, { status: 201 });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
     return NextResponse.json({ ok: false, message: error instanceof AuthError ? error.message : "Could not send the message." }, { status });
