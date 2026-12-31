@@ -15,8 +15,8 @@ export async function POST(request: Request) {
     if (password !== confirmPassword) throw new AuthError(400, "Passwords do not match.");
     const reset = await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-      await rateLimit(client, `reset-ip:${ip}`, 20, 900);
-      await rateLimit(client, `reset:${email}`, 5, 900);
+      await rateLimit(`reset-ip:${ip}`, 20, 900);
+      await rateLimit(`reset:${email}`, 5, 900);
       const passwordHash = await hashPassword(password);
       const consumed = await consumeOtp(client, email, "password_reset", otp);
       if (!consumed) return false;
