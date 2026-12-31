@@ -3,7 +3,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 type User={id:string;email:string;display_name:string;username:string|null};
 type Conversation={id:string;kind:string;title:string|null;display_name:string;display_username:string|null;last_message:string|null;last_message_at:string|null;unread_count:number};
-type Reaction={message_id:string;reaction_key:string;count:number;reacted_by_me:boolean};\ntype Message={id:string;sender_id:string;kind:string;body:string;created_at:string;sender_name:string};
+type Reaction={message_id:string;reaction_key:string;count:number;reacted_by_me:boolean};
+type Message={id:string;sender_id:string;kind:string;body:string;created_at:string;sender_name:string};
 const nav=[{id:"chats",label:"Chats",icon:"▤"},{id:"contacts",label:"Contacts",icon:"♙"},{id:"calls",label:"Calls",icon:"◖"},{id:"stories",label:"Stories",icon:"◉"},{id:"collectibles",label:"Collectibles",icon:"◇"},{id:"moon",label:"Moon",icon:"☾"},{id:"settings",label:"Settings",icon:"⚙"}];
 const time=(v:string|null)=>v?new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
 export default function Home(){
