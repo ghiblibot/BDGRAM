@@ -138,3 +138,12 @@ BDGRAM is a full-featured messaging application designed to provide the familiar
 - Display Moon balance and Moon costs clearly before any user confirms a paid action. Never deduct Moon without explicit confirmation.
 - Keep Moon separate from NFT ownership and from any real-money balance. Do not imply that Moon is cash, withdrawable, transferable, or has cash value unless a separately reviewed policy and compliant implementation explicitly establish that.
 - Any Moon-based feature or price must be configurable; do not assume NFT purchase/trading is enabled. Existing no-marketplace/no-NFT-resale constraints remain in force.
+
+
+## Premium visual language for Shop, Premium and related areas
+- Give the Shop, Premium membership, Moon wallet/top-up, Gifts, NFT/Collectibles and exclusive profile customization areas a consistently polished premium visual treatment.
+- Use tasteful, context-appropriate emoji and matching custom icons in section titles, navigation labels, cards, buttons and status indicators (for example 👑 Premium, 🛍️ Shop, 🌙 Moon, 💎 Exclusive, 🎁 Gifts, 🎨 Collectibles, ✨ Effects).
+- Use a cohesive high-quality design system: refined gradients, subtle glow, elegant cards, clear typography, smooth micro-interactions and consistent spacing. Keep the interface readable and avoid excessive emoji or visual clutter.
+- Distinguish premium-only features and prices clearly; never imply a feature is included for free when it requires a paid membership or Moon spend.
+- Maintain accessibility: readable contrast, reduced-motion support, clear text labels alongside icons, and graceful rendering on low-powered devices.
+- Premium styling is a visual treatment, not a claim that every item or feature is paid. Do not introduce buying/selling NFT marketplace functionality; existing restrictions remain unchanged.
