@@ -34,7 +34,7 @@ Date: 2026-12-31
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames after confirming no existing collisions.
 - Executed read-only SQL smoke checks against the BDGRAM schema for the exact conversation-list, message-list, reaction-list, direct-chat lookup, contact lookup and channel-role query shapes; all returned successfully.
 - Verified that the three case-insensitive username indexes exist in the BDGRAM database.
-- A Render build for the latest typed rate-limit error fix completed successfully. A newer source commit adds atomic message/reaction writes and removes a misleading hardcoded database-health label; its deployment is queued/in progress and must be checked before calling those newest changes Live. The React hook dependency warning has been fixed.
+- Render production builds completed successfully for the typed rate-limit fixes and the subsequent messaging transaction/contact/community code. The latest build also removed a misleading hardcoded database-health label. The newest package-pinning commit is queued for deployment and must be checked before calling it Live. The React hook dependency warning has been fixed.\n- Build output still reports 2 npm dependency advisories (1 moderate, 1 high); exact affected packages were not exposed in the captured summary. This remains an unresolved production gate.\n- Next.js is pinned to 15.5.31, the official patched 15.x security release; a build with the exact pin is still required.
 
 ## Not yet verified / blocked
 
