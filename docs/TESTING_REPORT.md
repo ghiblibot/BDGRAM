@@ -24,13 +24,13 @@ Date: 2026-12-31
 - Account UI at `/account`.
 - Draft Terms and Privacy pages.
 
-## Not yet verified / blocked
+## Additional code-audit and SQL checks (2026-12-31)\n\n- Fixed rate-limit persistence: counters now write through an isolated PostgreSQL pool, so a rejected login/verification attempt is not rolled back with the surrounding auth transaction.\n- Added OTP verification attempt limits.\n- Added authenticated edit/delete operations for the sender's own text messages and reaction controls.\n- Added case-insensitive unique indexes for user, group/channel and Cot usernames after confirming no existing collisions.\n- Executed read-only SQL smoke checks against the BDGRAM schema for the exact conversation-list, message-list, reaction-list and direct-chat lookup query shapes; all returned successfully.\n- The newest Render build is still in progress at the time this report is being updated. An earlier build completed Next.js compilation, type checking and static page generation, but emitted a React hook dependency warning that has since been fixed in source.\n\n## Not yet verified / blocked
 
 - Resend is not configured: `RESEND_API_KEY` and `EMAIL_FROM` are still required. OTP emails cannot be delivered until these are configured.
 - Latest auth code commit `3e20170ef0a0cd7e32dce8221424e61f682def32` completed a successful Next.js production build on Render. Its deployment was still marked `update_in_progress` at the time of this report. The preceding commit `261be49163b48734ee5bd2d8d4498aea874b4637` was deployed Live.
-- No end-to-end account flow test has been run.
+- No end-to-end account flow test has been run (registration, OTP email delivery, verification, login, logout, password recovery).
 - No security review has been completed; auth implementation is an initial vertical slice, not production-certified.
-- Current root messaging shell remains local demo data, not persistent or realtime messaging.
+- Direct text messaging is now database-backed with edit/delete, reactions, read markers and 5-second polling; it is not realtime and still lacks delivery/read receipts, pagination, attachments, group/channel APIs and E2E encryption.
 - No E2E encryption, group/channel management APIs, media storage, WebRTC/TURN/SFU calls, stories, Moon payment APIs, 3D assets/renderer, Cotfather runtime, or native mobile clients are complete.
 - Legal pages are drafts, not approved legal documents.
 
