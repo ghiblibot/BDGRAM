@@ -49,3 +49,7 @@
 .blocked-panel>b{font-size:13px;color:#dce8ff}
 .blocked-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(132,164,220,.16);border-radius:9px;color:#c7d8f3;font-size:11px}
 .blocked-user button{border:0;background:transparent;color:#9bb8e9;font-size:11px;cursor:pointer}
+
+
+.archive-toggle{border:1px solid rgba(137,168,224,.22);background:rgba(40,67,112,.3);color:#c7d8f3;border-radius:9px;padding:7px 10px;font-size:11px;cursor:pointer}
+.archive-toggle:hover{background:rgba(70,103,161,.35)}
