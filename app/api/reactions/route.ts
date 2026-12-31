@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
+import { AuthError, rateLimit } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
   try {
+    await rateLimit(`reactions:${user.id}`, 90, 60);
     const body = await request.json();
     const messageId = String(body.messageId ?? "");
     const reaction = String(body.reaction ?? "");
@@ -69,7 +71,8 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, message: "Could not update reaction." }, { status: 500 });
+  } catch (error) {
+    const status = error instanceof AuthError ? error.status : 500;
+    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not update reaction." }, { status });
   }
 }
