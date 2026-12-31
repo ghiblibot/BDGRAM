@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
+import { AuthError, rateLimit } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
   try {
+    await rateLimit(`messages:${user.id}`, 40, 60);
     const body = await request.json();
     const conversationId = String(body.conversationId ?? "");
     const message = String(body.body ?? "").trim();
@@ -62,8 +64,9 @@ export async function POST(request: Request) {
     );
     await db.query("UPDATE conversations SET updated_at=now() WHERE id=$1", [conversationId]);
     return NextResponse.json({ ok: true, message: result.rows[0] }, { status: 201 });
-  } catch {
-    return NextResponse.json({ ok: false, message: "Could not send the message." }, { status: 500 });
+  } catch (error) {
+    const status = error instanceof AuthError ? error.status : 500;
+    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not send the message." }, { status });
   }
 }
 
@@ -71,6 +74,7 @@ export async function PATCH(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
   try {
+    await rateLimit(`message-edits:${user.id}`, 60, 60);
     const body = await request.json();
     const messageId = String(body.messageId ?? "");
     const nextBody = String(body.body ?? "").trim();
@@ -86,8 +90,9 @@ export async function PATCH(request: Request) {
     );
     if (!result.rowCount) return NextResponse.json({ ok: false, message: "Message not found or cannot be edited." }, { status: 404 });
     return NextResponse.json({ ok: true, message: result.rows[0] });
-  } catch {
-    return NextResponse.json({ ok: false, message: "Could not edit the message." }, { status: 500 });
+  } catch (error) {
+    const status = error instanceof AuthError ? error.status : 500;
+    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not edit the message." }, { status });
   }
 }
 
@@ -95,6 +100,7 @@ export async function DELETE(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
   try {
+    await rateLimit(`message-deletes:${user.id}`, 60, 60);
     const body = await request.json();
     const messageId = String(body.messageId ?? "");
     if (!/^[0-9a-f-]{36}$/i.test(messageId)) {
@@ -109,7 +115,8 @@ export async function DELETE(request: Request) {
     if (!result.rowCount) return NextResponse.json({ ok: false, message: "Message not found or cannot be deleted." }, { status: 404 });
     await db.query("DELETE FROM message_reactions WHERE message_id=$1", [messageId]);
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, message: "Could not delete the message." }, { status: 500 });
+  } catch (error) {
+    const status = error instanceof AuthError ? error.status : 500;
+    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not delete the message." }, { status });
   }
 }
