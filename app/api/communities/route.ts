@@ -19,8 +19,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, message: "Add up to 199 unique, valid usernames." }, { status: 400 });
     }
     const peers = usernames.length ? await db.query(
-      "SELECT id, username FROM users WHERE lower(username)=ANY($1::text[]) AND disabled_at IS NULL AND email_verified_at IS NOT NULL",
-      [usernames],
+      "SELECT id, username FROM users WHERE lower(username)=ANY($1::text[]) AND id<>$2 AND disabled_at IS NULL AND email_verified_at IS NOT NULL",
+      [usernames, user.id],
     ) : { rows: [], rowCount: 0 };
     if (peers.rows.length !== usernames.length) return NextResponse.json({ ok: false, message: "One or more members were not found or are not verified." }, { status: 404 });
     const peerIds = peers.rows.map((p: {id:string}) => p.id);
