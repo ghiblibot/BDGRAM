@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
-import { AuthError, rateLimit } from "@/lib/server/auth";
+import { AuthError, rateLimit, withTransaction } from "@/lib/server/auth";
 export const runtime="nodejs";
 
 async function membership(conversationId:string,userId:string) {
@@ -44,9 +44,13 @@ export async function POST(request:Request) {
     if(!canPin(mine)) return NextResponse.json({ok:false,message:"Only community moderators can pin messages."},{status:403});
     const message=await db.query("SELECT 1 FROM messages WHERE id=$1 AND conversation_id=$2 AND deleted_at IS NULL",[messageId,conversationId]);
     if(!message.rowCount) return NextResponse.json({ok:false,message:"Message not found."},{status:404});
-    const count=await db.query("SELECT COUNT(*)::int AS n FROM pinned_messages WHERE conversation_id=$1",[conversationId]);
-    if(Number(count.rows[0].n)>=50) return NextResponse.json({ok:false,message:"This conversation has reached its 50 pinned-message limit."},{status:409});
-    await db.query("INSERT INTO pinned_messages(conversation_id,message_id,pinned_by) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[conversationId,messageId,user.id]);
+    await withTransaction(async client=>{
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["pins:"+conversationId]);
+      const count=await client.query("SELECT COUNT(*)::int AS n FROM pinned_messages WHERE conversation_id=$1",[conversationId]);
+      const already=await client.query("SELECT 1 FROM pinned_messages WHERE conversation_id=$1 AND message_id=$2",[conversationId,messageId]);
+      if(!already.rowCount&&Number(count.rows[0].n)>=50) throw new AuthError(409,"This conversation has reached its 50 pinned-message limit.");
+      await client.query("INSERT INTO pinned_messages(conversation_id,message_id,pinned_by) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[conversationId,messageId,user.id]);
+    });
     return NextResponse.json({ok:true});
   } catch(error) {
     const status=error instanceof AuthError?error.status:500;
