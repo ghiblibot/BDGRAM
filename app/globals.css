@@ -23,3 +23,9 @@
 .message-actions{display:flex;gap:8px;margin-top:6px}
 .message-actions button{border:0;background:transparent;color:#9fb9e5;font-size:11px;padding:2px 0;cursor:pointer}
 .message-actions button:hover{color:#fff;text-decoration:underline}
+
+
+.contacts-panel{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+.contact-actions{display:flex;gap:6px}
+.contact-actions button{border:1px solid rgba(132,164,220,.22);background:rgba(20,42,79,.55);color:#dce8ff;border-radius:8px;padding:6px 8px;font-size:11px;cursor:pointer}
+.contact-actions button:hover{background:rgba(57,103,183,.35)}
