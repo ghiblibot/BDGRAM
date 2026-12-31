@@ -8,8 +8,9 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  const includeArchived = new URL(request.url).searchParams.get("archived") === "1";
   const result = await db.query(
-    `SELECT c.id, c.kind, c.title, c.username, c.updated_at,
+    `SELECT c.id, c.kind, c.title, c.username, c.updated_at, mine.archived_at, mine.pinned_at, mine.muted_until,
             CASE WHEN c.kind = 'direct' THEN peer.display_name ELSE COALESCE(c.title, 'Untitled conversation') END AS display_name,
             CASE WHEN c.kind = 'direct' THEN peer.username ELSE c.username END AS display_username,
             latest.body AS last_message, latest.created_at AS last_message_at,
@@ -35,10 +36,10 @@ export async function GET(request: Request) {
            (SELECT read_message.created_at FROM messages read_message WHERE read_message.id = mine.last_read_message_id),
            '-infinity'::timestamptz))
      ) unread ON TRUE
-     WHERE mine.user_id = $1
+     WHERE mine.user_id = $1 AND ($2::boolean OR mine.archived_at IS NULL)
      ORDER BY (mine.pinned_at IS NOT NULL) DESC, COALESCE(latest.created_at, c.updated_at) DESC
      LIMIT 100`,
-    [user.id],
+    [user.id, includeArchived],
   );
   return NextResponse.json({ ok: true, conversations: result.rows });
 }
