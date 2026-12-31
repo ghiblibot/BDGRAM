@@ -36,7 +36,7 @@ export async function GET(request: Request) {
            '-infinity'::timestamptz))
      ) unread ON TRUE
      WHERE mine.user_id = $1
-     ORDER BY COALESCE(latest.created_at, c.updated_at) DESC
+     ORDER BY (mine.pinned_at IS NOT NULL) DESC, COALESCE(latest.created_at, c.updated_at) DESC
      LIMIT 100`,
     [user.id],
   );
@@ -88,4 +88,32 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ ok: false, message: "Could not create the conversation." }, { status: 500 });
   }
+}
+
+export async function PATCH(request: Request) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  const conversationId = String(body.conversationId ?? "");
+  const action = String(body.action ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(conversationId) || !["archive","unarchive","pin","unpin","mute","unmute"].includes(action)) {
+    return NextResponse.json({ ok: false, message: "Invalid conversation action." }, { status: 400 });
+  }
+  const membership = await db.query("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [conversationId,user.id]);
+  if (!membership.rowCount) return NextResponse.json({ ok: false, message: "Conversation not found." }, { status: 404 });
+  let sql = "";
+  let values: unknown[] = [conversationId,user.id];
+  if (action === "archive") sql = "UPDATE conversation_members SET archived_at=now() WHERE conversation_id=$1 AND user_id=$2";
+  if (action === "unarchive") sql = "UPDATE conversation_members SET archived_at=NULL WHERE conversation_id=$1 AND user_id=$2";
+  if (action === "pin") sql = "UPDATE conversation_members SET pinned_at=now() WHERE conversation_id=$1 AND user_id=$2";
+  if (action === "unpin") sql = "UPDATE conversation_members SET pinned_at=NULL WHERE conversation_id=$1 AND user_id=$2";
+  if (action === "unmute") sql = "UPDATE conversation_members SET muted_until=NULL WHERE conversation_id=$1 AND user_id=$2";
+  if (action === "mute") {
+    const minutes = Number(body.minutes ?? 60);
+    if (![60, 480, 1440, 10080].includes(minutes)) return NextResponse.json({ ok: false, message: "Choose a supported mute duration." }, { status: 400 });
+    sql = "UPDATE conversation_members SET muted_until=now()+($3::int * interval '1 minute') WHERE conversation_id=$1 AND user_id=$2";
+    values = [conversationId,user.id,minutes];
+  }
+  const result = await db.query(sql + " RETURNING archived_at,pinned_at,muted_until", values);
+  return NextResponse.json({ ok: true, settings: result.rows[0] });
 }
