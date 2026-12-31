@@ -16,6 +16,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, message: "If the account is eligible, a recovery email will be sent. Check your inbox." });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
-    return NextResponse.json({ ok: false, message: status === 500 ? "Password recovery is temporarily unavailable." : error.message }, { status });
+    return NextResponse.json({ ok: false, message: status === 500 ? "Password recovery is temporarily unavailable." : (error instanceof Error ? error.message : "Request failed.") }, { status });
   }
 }
