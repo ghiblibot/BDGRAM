@@ -2,7 +2,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 type User={id:string;email:string;display_name:string;username:string|null;bio:string};
-type Conversation={id:string;kind:string;title:string|null;display_name:string;display_username:string|null;last_message:string|null;last_message_at:string|null;unread_count:number;archived_at:string|null;pinned_at:string|null;muted_until:string|null};
+type Conversation={id:string;kind:string;title:string|null;display_name:string;display_username:string|null;last_message:string|null;last_message_at:string|null;unread_count:number;archived_at:string|null;pinned_at:string|null;muted_until:string|null;folder_id:string|null};
 type Contact={id:string;display_name:string;username:string|null;display_label:string};
 type BlockedUser={id:string;display_name:string;username:string|null;created_at:string};
 type CommunityMember={id:string;display_name:string;username:string|null;role:string;joined_at:string};
