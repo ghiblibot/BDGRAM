@@ -158,3 +158,15 @@
 
 
 .pinned-label{font-size:10px;color:#f2cf83;margin-bottom:5px}
+
+
+.join-invite-form{display:flex;gap:6px;padding:0 12px 8px}
+.join-invite-form input{flex:1;min-width:0;background:#0b1b33;border:1px solid rgba(132,164,220,.17);border-radius:8px;padding:7px 9px;color:#e5efff;font-size:10px}
+.join-invite-form button{border:0;border-radius:8px;background:#294c7d;color:#e5efff;padding:6px 10px;font-size:10px}
+.invite-manager{display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid rgba(132,164,220,.14);border-radius:9px;background:rgba(16,36,66,.55)}
+.invite-manager>button,.invite-manager div>button{align-self:flex-start;border:1px solid rgba(132,164,220,.2);border-radius:7px;background:#1d3964;color:#dce8ff;padding:6px 8px;font-size:10px}
+.invite-manager code{display:block;max-width:100%;overflow-wrap:anywhere;color:#b8d0f4;font-size:9px;padding:7px;background:#07152a;border-radius:6px}
+.invite-manager>div:not(.invite-row){display:flex;flex-direction:column;gap:5px}
+.invite-row{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid rgba(132,164,220,.1);padding-top:6px}
+.invite-row small{font-size:9px;color:#9db3d5}
+.invite-row button{border:0;background:transparent;color:#ffb5bd;font-size:9px}
