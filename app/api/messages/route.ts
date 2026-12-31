@@ -13,21 +13,33 @@ export async function GET(request: Request) {
   if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return NextResponse.json({ ok: false, message: "Invalid conversation." }, { status: 400 });
   const membership = await db.query("SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2", [conversationId, user.id]);
   if (!membership.rowCount) return NextResponse.json({ ok: false, message: "Conversation not found." }, { status: 404 });
+  const beforeId = url.searchParams.get("before");
+  let before: {id:string;created_at:string}|null = null;
+  if (beforeId) {
+    if (!/^[0-9a-f-]{36}$/i.test(beforeId)) return NextResponse.json({ ok: false, message: "Invalid message cursor." }, { status: 400 });
+    const cursor = await db.query("SELECT id,created_at FROM messages WHERE id=$1 AND conversation_id=$2 AND deleted_at IS NULL", [beforeId,conversationId]);
+    if (!cursor.rowCount) return NextResponse.json({ ok: false, message: "Message cursor not found." }, { status: 404 });
+    before = cursor.rows[0];
+  }
   const result = await db.query(
     `SELECT m.id, m.sender_id, m.kind, m.body, m.reply_to_id, m.forwarded_from_id, m.edited_at, m.created_at,
             COALESCE(cot.display_name,u.display_name) AS sender_name, m.sender_cot_id
      FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN cot_accounts cot ON cot.id=m.sender_cot_id
      WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
-     ORDER BY m.created_at DESC LIMIT 100`,
-    [conversationId],
+       AND ($2::timestamptz IS NULL OR (m.created_at,m.id)<($2::timestamptz,$3::uuid))
+     ORDER BY m.created_at DESC,m.id DESC LIMIT 101`,
+    [conversationId,before?.created_at??null,before?.id??null],
   );
-  if (result.rows.length) {
+  const hasMore = result.rows.length > 100;
+  const page = result.rows.slice(0,100);
+  const nextBeforeId = page.length ? page[page.length-1].id as string : null;
+  if (!before && page.length) {
     await db.query(
       "UPDATE conversation_members SET last_read_message_id=$1 WHERE conversation_id=$2 AND user_id=$3",
-      [result.rows[0].id, conversationId, user.id],
+      [page[0].id, conversationId, user.id],
     );
   }
-  return NextResponse.json({ ok: true, messages: result.rows.reverse() });
+  return NextResponse.json({ ok: true, messages: page.reverse(), hasMore, nextBeforeId });
 }
 
 export async function POST(request: Request) {
