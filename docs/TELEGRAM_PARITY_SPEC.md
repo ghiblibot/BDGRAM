@@ -89,3 +89,18 @@ BDGRAM is a full-featured messaging application designed to provide the familiar
 - Digital collectibles, if included, are for free claim, display, gifting or achievements only.
 - Infrastructure-heavy services require fair-use limits and transparent operating-cost planning.
 - Mark features as implemented only after working code and tests verify them.
+
+
+## Fixed 10,000-item NFT collection and themes
+- The initial BDGRAM collectible collection is planned to contain exactly 10,000 distinct NFT designs/items in total.
+- Organize the collection into clearly browsable themed families:
+  - Animals: dogs, cats, monkeys, other mammals, birds, reptiles, sea creatures, insects and other animal species.
+  - Humans and characters: varied original fictional people, outfits, professions, fantasy looks and styles.
+  - Robots: friendly, futuristic, AI-inspired, mechanical and science-fiction designs.
+  - Country flags: flag-themed collectibles representing every country in the collection's supported country list, using accurate flag colors and layouts.
+  - Country culture: country-inspired collectibles reflecting distinctive traditional clothing, arts, crafts, architecture, landmarks, festivals and other cultural motifs, handled respectfully and with cultural accuracy.
+- The themed families together must total exactly 10,000 items; do not add items beyond the collection cap. The final per-category allocation is to be planned so every theme is represented, with country flag and culture coverage included.
+- Every item must have its own unique design and stable collectible ID; avoid duplicate artwork and near-identical template variations presented as separate unique designs.
+- Support both static and animated items, with animation formats, interactive effects, accessibility, performance and safety rules defined in the full NFT section above.
+- Provide category, theme, country (where relevant), rarity/edition metadata and clear previews. Do not imply rarity creates financial value.
+- These collectibles remain for creation, free claiming, display, gifting and achievements only. No buying, selling, trading or resale marketplace.
