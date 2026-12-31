@@ -1,0 +1,85 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/server/db";
+import { getRequestUser } from "@/lib/server/request-user";
+
+export const runtime = "nodejs";
+
+export async function GET(request: Request) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  const result = await db.query(
+    `SELECT c.id, c.kind, c.title, c.username, c.updated_at,
+            CASE WHEN c.kind = 'direct' THEN peer.display_name ELSE COALESCE(c.title, 'Untitled conversation') END AS display_name,
+            CASE WHEN c.kind = 'direct' THEN peer.username ELSE c.username END AS display_username,
+            latest.body AS last_message, latest.created_at AS last_message_at,
+            COALESCE(unread.unread_count, 0)::int AS unread_count
+     FROM conversation_members mine
+     JOIN conversations c ON c.id = mine.conversation_id
+     LEFT JOIN LATERAL (
+       SELECT u.display_name, u.username
+       FROM conversation_members other_member
+       JOIN users u ON u.id = other_member.user_id
+       WHERE other_member.conversation_id = c.id AND other_member.user_id <> $1
+       ORDER BY other_member.joined_at LIMIT 1
+     ) peer ON c.kind = 'direct'
+     LEFT JOIN LATERAL (
+       SELECT m.body, m.created_at FROM messages m
+       WHERE m.conversation_id = c.id AND m.deleted_at IS NULL
+       ORDER BY m.created_at DESC LIMIT 1
+     ) latest ON TRUE
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*) AS unread_count FROM messages m
+       WHERE m.conversation_id = c.id AND m.sender_id <> $1 AND m.deleted_at IS NULL
+         AND (mine.last_read_message_id IS NULL OR m.created_at > COALESCE(
+           (SELECT read_message.created_at FROM messages read_message WHERE read_message.id = mine.last_read_message_id),
+           '-infinity'::timestamptz))
+     ) unread ON TRUE
+     WHERE mine.user_id = $1
+     ORDER BY COALESCE(latest.created_at, c.updated_at) DESC
+     LIMIT 100`,
+    [user.id],
+  );
+  return NextResponse.json({ ok: true, conversations: result.rows });
+}
+
+export async function POST(request: Request) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const username = String(body.username ?? "").trim().replace(/^@/, "");
+    if (!/^[A-Za-z0-9_]{5,32}$/.test(username)) return NextResponse.json({ ok: false, message: "Enter a valid username." }, { status: 400 });
+    const result = await db.query(
+      `SELECT id, display_name, username FROM users
+       WHERE lower(username) = lower($1) AND id <> $2 AND disabled_at IS NULL AND email_verified_at IS NOT NULL LIMIT 1`,
+      [username, user.id],
+    );
+    if (!result.rowCount) return NextResponse.json({ ok: false, message: "User not found." }, { status: 404 });
+    const peer = result.rows[0];
+    const blocked = await db.query(
+      "SELECT 1 FROM user_blocks WHERE (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1) LIMIT 1",
+      [user.id, peer.id],
+    );
+    if (blocked.rowCount) return NextResponse.json({ ok: false, message: "This conversation cannot be started." }, { status: 403 });
+    const existing = await db.query(
+      `SELECT mine.conversation_id AS id FROM conversation_members mine
+       JOIN conversations c ON c.id=mine.conversation_id AND c.kind='direct'
+       JOIN conversation_members other_member ON other_member.conversation_id=c.id AND other_member.user_id=$2
+       WHERE mine.user_id=$1 LIMIT 1`,
+      [user.id, peer.id],
+    );
+    if (existing.rowCount) return NextResponse.json({ ok: true, conversationId: existing.rows[0].id, peer });
+    const created = await db.query(
+      `INSERT INTO conversations(kind, created_by) VALUES('direct',$1) RETURNING id`,
+      [user.id],
+    );
+    const conversationId = created.rows[0].id;
+    await db.query(
+      "INSERT INTO conversation_members(conversation_id,user_id,role) VALUES ($1,$2,'member'),($1,$3,'member')",
+      [conversationId, user.id, peer.id],
+    );
+    return NextResponse.json({ ok: true, conversationId, peer }, { status: 201 });
+  } catch {
+    return NextResponse.json({ ok: false, message: "Could not create the conversation." }, { status: 500 });
+  }
+}
