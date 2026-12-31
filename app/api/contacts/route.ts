@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
+import { AuthError, rateLimit } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
   try {
+    await rateLimit(`contacts-add:${user.id}`, 30, 3600);
     const body = await request.json();
     const username = String(body.username ?? "").trim().replace(/^@/, "");
     if (!/^[A-Za-z0-9_]{5,32}$/.test(username)) return NextResponse.json({ ok: false, message: "Enter a valid username." }, { status: 400 });
@@ -46,8 +48,9 @@ export async function POST(request: Request) {
       [user.id, peer.id],
     );
     return NextResponse.json({ ok: true, contact: peer }, { status: 201 });
-  } catch {
-    return NextResponse.json({ ok: false, message: "Could not add contact." }, { status: 500 });
+  } catch (error) {
+    const status = error instanceof AuthError ? error.status : 500;
+    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not add contact." }, { status });
   }
 }
 
