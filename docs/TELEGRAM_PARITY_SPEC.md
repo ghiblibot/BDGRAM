@@ -147,3 +147,14 @@ BDGRAM is a full-featured messaging application designed to provide the familiar
 - Distinguish premium-only features and prices clearly; never imply a feature is included for free when it requires a paid membership or Moon spend.
 - Maintain accessibility: readable contrast, reduced-motion support, clear text labels alongside icons, and graceful rendering on low-powered devices.
 - Premium styling is a visual treatment, not a claim that every item or feature is paid. Do not introduce buying/selling NFT marketplace functionality; existing restrictions remain unchanged.
+
+
+## NFT-derived custom emoji system across BDGRAM
+- BDGRAM's branded/custom emoji library must be created from the original 10,000-item NFT collection; do not introduce a separate unrelated character-art set for BDGRAM custom emojis.
+- Curate suitable characters and motifs from the collection (animals, humans/characters, robots, country flags and country-culture designs) into usable custom emoji families. Each custom emoji must map to an approved collection asset or an explicitly designated derivative of that asset, with stable IDs and attribution/provenance metadata.
+- Use these NFT-derived custom emojis consistently wherever BDGRAM offers its own emoji artwork: chat composer and emoji picker, message reactions, profile/bio decorations, group/channel titles and descriptions where supported, status labels, premium/shop surfaces, Moon-related UI, gifts, and other app surfaces.
+- Where the source collectible is animated, provide an optimized animated emoji version when technically appropriate; support static fallbacks, reduced-motion preferences, autoplay controls and low-bandwidth rendering.
+- Make the custom emoji picker browsable by category and searchable. Include favorites/recently used, and clearly distinguish standard device Unicode emoji from BDGRAM's own NFT-derived custom emoji assets.
+- Do not imply that every one of the 10,000 NFTs automatically becomes an emoji: select and adapt assets that remain legible at emoji sizes, and preserve the original collectible as a separate full-size NFT experience.
+- Premium/custom emoji access rules, if any, must be clearly disclosed and configurable. Do not silently charge Moon or require Premium to use an emoji; show any restriction and cost before confirmation.
+- Keep the artwork original to BDGRAM, avoid copying third-party emoji packs, and ensure country flags/cultural motifs are accurate and respectfully represented.
