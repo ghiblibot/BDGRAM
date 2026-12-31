@@ -20,6 +20,8 @@ Planned · In Progress · Implemented · Tested · Released
 | Account UI | In Progress | Registration/login/verification/recovery page added at `/account`; UI and APIs not yet verified together |
 | Legal pages | Draft | Terms and Privacy pages are explicitly drafts and need operator/legal review before production |
 | Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, edit/delete, reactions, read markers and 5-second polling; not realtime and not end-to-end encrypted |
+| Contacts | Implemented basic | Authenticated contact list, add by verified username, search and remove; contact sync/import and privacy controls remain |
+| Groups and channels | Implemented basic creation | Create group/supergroup/channel with verified username members; channel posting is restricted to owner/admin/moderator; invites, moderation, topics, permissions and public discovery remain |
 | Groups and channels | Schema groundwork | Core conversation/membership tables exist; permissions and API flows not implemented |
 | Calls and stories | Schema groundwork | Tables exist; WebRTC, TURN/SFU, media and lifecycle jobs not implemented |
 | Collectibles | Schema groundwork | Collection schema exists; assets, 3D renderer, ownership and gifting flows not implemented |
@@ -32,7 +34,17 @@ Planned · In Progress · Implemented · Tested · Released
 - Public BDGRAM support email: `qx.mubin.bd@gmail.com`.
 - This is a support contact only; it is not a verified transactional sender and must not be used as `EMAIL_FROM` unless the sending provider verifies it.
 
-## Latest code-audit fixes (2026-12-31)\n\n- Fixed auth rate-limit persistence so failed/denied attempts are not lost when the auth transaction rolls back. Rate limiting uses a small isolated PostgreSQL pool to avoid exhausting the main transaction pool.\n- Added rate limiting to email OTP verification attempts.\n- Added authenticated message edit/delete endpoints and UI controls for a user's own messages.\n- Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.\n- Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.\n- Ran read-only SQL smoke checks for the conversation-list, message-list, reaction-list and direct-chat lookup queries against the deployed BDGRAM schema.\n\n## Configuration blockers
+## Latest code-audit fixes (2026-12-31)
+
+- Fixed auth rate-limit persistence so failed/denied attempts are not lost when the auth transaction rolls back. Rate limiting uses a small isolated PostgreSQL pool to avoid exhausting the main transaction pool.
+- Added rate limiting to email OTP verification attempts.
+- Added authenticated message edit/delete endpoints and UI controls for a user's own messages.
+- Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.
+- Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.
+- Added contact list/add/remove and basic group/supergroup/channel creation; channel subscriber posting is restricted by role.
+- Ran read-only SQL smoke checks for the conversation-list, message-list, reaction-list and direct-chat lookup queries against the deployed BDGRAM schema.
+
+## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
 - Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `EMAIL_FROM` before OTP delivery can work.
