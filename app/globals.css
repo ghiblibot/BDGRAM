@@ -155,3 +155,6 @@
 .folder-create input{flex:1;min-width:0;background:#0b1b33;border:1px solid rgba(132,164,220,.17);border-radius:8px;padding:7px 9px;color:#e5efff;font-size:10px}
 .folder-create button{border:0;border-radius:8px;background:#294c7d;color:#e5efff;padding:6px 10px}
 .conversation-folder-select{max-width:100px;background:#132c4d;border:1px solid rgba(132,164,220,.22);border-radius:7px;color:#dce8ff;padding:6px;font-size:9px}
+
+
+.pinned-label{font-size:10px;color:#f2cf83;margin-bottom:5px}
