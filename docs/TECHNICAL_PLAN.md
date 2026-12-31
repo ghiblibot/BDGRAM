@@ -3,9 +3,10 @@
 ## Current repository state
 
 - Repository: ghiblibot/BDGRAM
-- Default branch: main
-- Initial repository contained only a minimal README.
-- This branch is the first product-foundation blueprint. No production application, database, authentication service, or deployment is present yet.
+- Active implementation branch: `app/web-foundation`
+- A Next.js web preview and dedicated Neon PostgreSQL database now exist.
+- Core schema migrations are applied. Initial auth API/UI code is present, but OTP email delivery and end-to-end auth testing remain blocked on email-provider configuration.
+- The Render service is a preview deployment, not a production release.
 
 ## Architecture direction
 
