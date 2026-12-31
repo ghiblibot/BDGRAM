@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, message: result.rows[0] }, { status: 201 });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
-    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not send the message." }, { status });
+    return NextResponse.json({ ok: false, message: error instanceof AuthError ? error.message : "Could not send the message." }, { status });
   }
 }
 
@@ -92,7 +92,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ok: true, message: result.rows[0] });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
-    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not edit the message." }, { status });
+    return NextResponse.json({ ok: false, message: error instanceof AuthError ? error.message : "Could not edit the message." }, { status });
   }
 }
 
@@ -117,6 +117,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
-    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not delete the message." }, { status });
+    return NextResponse.json({ ok: false, message: error instanceof AuthError ? error.message : "Could not delete the message." }, { status });
   }
 }
