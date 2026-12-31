@@ -27,6 +27,11 @@ Planned · In Progress · Implemented · Tested · Released
 | Cotfather / Cots | Schema groundwork | Cot account table exists; token lifecycle and bot API not implemented |
 | Render preview deployment | Live on previous verified commit | Latest new code commits are auto-deploying; confirm latest deploy before calling the new auth code live |
 
+## Support contact
+
+- Public BDGRAM support email: `qx.mubin.bd@gmail.com`.
+- This is a support contact only; it is not a verified transactional sender and must not be used as `EMAIL_FROM` unless the sending provider verifies it.
+
 ## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
