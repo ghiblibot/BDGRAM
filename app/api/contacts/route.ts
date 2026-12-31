@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, contact: peer }, { status: 201 });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
-    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not add contact." }, { status });
+    return NextResponse.json({ ok: false, message: error instanceof AuthError ? error.message : "Could not add contact." }, { status });
   }
 }
 
