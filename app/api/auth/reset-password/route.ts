@@ -27,6 +27,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, message: "Password updated. Please sign in again." });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
-    return NextResponse.json({ ok: false, message: status === 500 ? "Password reset is temporarily unavailable." : error.message }, { status });
+    return NextResponse.json({ ok: false, message: status === 500 ? "Password reset is temporarily unavailable." : (error instanceof Error ? error.message : "Request failed.") }, { status });
   }
 }
