@@ -15,8 +15,8 @@ export async function GET(request: Request) {
   if (!membership.rowCount) return NextResponse.json({ ok: false, message: "Conversation not found." }, { status: 404 });
   const result = await db.query(
     `SELECT m.id, m.sender_id, m.kind, m.body, m.reply_to_id, m.forwarded_from_id, m.edited_at, m.created_at,
-            u.display_name AS sender_name
-     FROM messages m LEFT JOIN users u ON u.id=m.sender_id
+            COALESCE(cot.display_name,u.display_name) AS sender_name, m.sender_cot_id
+     FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN cot_accounts cot ON cot.id=m.sender_cot_id
      WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
      ORDER BY m.created_at DESC LIMIT 100`,
     [conversationId],
