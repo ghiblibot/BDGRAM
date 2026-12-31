@@ -100,7 +100,7 @@ export default function AccountPage() {
               {mode === "register" && <div className="agreements">
                 <p className="agreement-title">Required confirmations</p>
                 <label className="check-row"><input type="checkbox" checked={adultConfirmed} onChange={e=>setAdultConfirmed(e.target.checked)}/> I confirm that I am 18 years old or older.</label>
-                <label className="check-row"><input type="checkbox" checked={acceptedPolicies} onChange={e=>setAcceptedPolicies(e.target.checked)}/> I have read and accept the <Link href="/legal/terms" target="_blank">Terms</Link>, <Link href="/legal/privacy" target="_blank">Privacy Policy</Link>, Community Guidelines and Security Notice.</label>
+                <label className="check-row"><input type="checkbox" checked={acceptedPolicies} onChange={e=>setAcceptedPolicies(e.target.checked)}/> I have read and accept the <Link href="/legal/terms" target="_blank">Terms</Link>, <Link href="/legal/privacy" target="_blank">Privacy Policy</Link>, <Link href="/legal/community-guidelines" target="_blank">Community Guidelines</Link> and <Link href="/legal/security" target="_blank">Security Notice</Link>.</label>
               </div>}
               {mode === "login" && <div className="login-options"><span className="check-row">No OTP required for login</span><a href="#" onClick={e=>{e.preventDefault();setMode("forgot");setNotice("");setError("");}}>Forgot password?</a></div>}
               {error && <p role="alert" style={{color:"#ff9292",fontSize:11,lineHeight:1.5}}>{error}</p>}
