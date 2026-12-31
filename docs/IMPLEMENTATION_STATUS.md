@@ -19,16 +19,16 @@ Planned · In Progress · Implemented · Tested · Released
 | Auth rate limits | Implemented in code/schema | Independent rate-limit pool ensures denied attempts persist outside rolled-back auth transactions; registration/login/recovery/reset/verification limits included; retention cleanup remains |
 | Account UI | In Progress | Registration/login/verification/recovery page added at `/account`; UI and APIs not yet verified together |
 | Legal pages | Draft | Terms and Privacy pages are explicitly drafts and need operator/legal review before production |
-| Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, reply, edit/delete, reactions, read markers and 5-second polling; not realtime and not end-to-end encrypted |
+| Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, reply, text forwarding, edit/delete, reactions, polls/voting, archive, pin, mute, read markers and 5-second polling; not realtime, attachments or end-to-end encrypted |
 | Contacts | Implemented basic | Authenticated contact list, add by verified username, search and remove; contact sync/import remain |
 | Blocking | Implemented basic | Block/unblock by username, blocked-user list and direct-message send enforcement; report/mute/privacy controls remain |
-| Groups and channels | Implemented basic creation | Create group/supergroup/channel with verified username members; channel posting is restricted to owner/admin/moderator; invites, moderation, topics, permissions and public discovery remain |
-| Groups and channels | Schema groundwork | Core conversation/membership tables exist; permissions and API flows not implemented |
+| Groups and channels | Implemented basic management | Create group/supergroup/channel, list members, add/remove members, leave community, owner role assignment and channel posting permissions; invites, topics, advanced moderation and public discovery remain |
+
 | Calls and stories | Schema groundwork | Tables exist; WebRTC, TURN/SFU, media and lifecycle jobs not implemented |
 | Collectibles | Schema groundwork | Collection schema exists; assets, 3D renderer, ownership and gifting flows not implemented |
 | Moon wallet and Premium | Schema groundwork | Ledger/subscription tables exist; payment/admin credit APIs not implemented |
 | Cotfather / Cots | Schema groundwork | Cot account table exists; token lifecycle and bot API not implemented |
-| Render preview deployment | Auto-deploying | Latest confirmed Live build is earlier than the newest source commit; verify latest deployment before release claims |
+| Render preview deployment | Auto-deploying | Latest source changes are deploying; only mark live after checking the exact latest deployment ID |
 
 ## Support contact
 
@@ -42,9 +42,9 @@ Planned · In Progress · Implemented · Tested · Released
 - Added authenticated message edit/delete endpoints and UI controls for a user's own messages.
 - Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.
-- Added contact list/add/remove, block/unblock management and basic group/supergroup/channel creation; channel subscriber posting is restricted by role and direct messages respect blocks.
+- Added contact list/add/remove, block/unblock management and community member APIs for add/remove/leave and owner role assignment; channel subscriber posting is restricted by role and direct messages respect blocks.\n- Added archive/unarchive, pin/unpin, mute/unmute controls with a separate archived inbox.\n- Added text message forwarding with membership checks and poll creation/voting (single-choice and multiple-choice) backed by new `polls`, `poll_options` and `poll_votes` tables in migration 0004.
 - Added per-user rate limits to message sends, edits, deletes, reactions, contact creation and community creation. Message+conversation timestamp writes and reaction toggles are transactional.
-- Ran read-only SQL smoke checks for the conversation-list, message-list, reaction-list and direct-chat lookup queries against the deployed BDGRAM schema.
+- Ran read-only SQL smoke checks for conversation lists, archived filters, member lists, polls, poll votes, message lists, reactions, direct-chat lookup, contacts and block checks against the deployed BDGRAM schema.
 
 ## Dependency and release checks
 
