@@ -28,7 +28,7 @@ export async function verifyPassword(hash: string, password: string) {
   try { return await argon2.verify(hash, password); } catch { return false; }
 }
 
-export async function rateLimit(client: PoolClient, key: string, limit: number, windowSeconds: number) {
+export async function rateLimit(key: string, limit: number, windowSeconds: number) {
   const windowStart = Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds;
   // Use the pool outside the caller's transaction so denied attempts still persist
   // even when the surrounding authentication transaction rolls back.
