@@ -42,6 +42,7 @@ Planned · In Progress · Implemented · Tested · Released
 - Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.
 - Added contact list/add/remove and basic group/supergroup/channel creation; channel subscriber posting is restricted by role.
+- Added per-user rate limits to message sends, edits, deletes, reactions, contact creation and community creation. Message+conversation timestamp writes and reaction toggles are transactional.
 - Ran read-only SQL smoke checks for the conversation-list, message-list, reaction-list and direct-chat lookup queries against the deployed BDGRAM schema.
 
 ## Configuration blockers
