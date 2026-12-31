@@ -104,3 +104,14 @@ BDGRAM is a full-featured messaging application designed to provide the familiar
 - Support both static and animated items, with animation formats, interactive effects, accessibility, performance and safety rules defined in the full NFT section above.
 - Provide category, theme, country (where relevant), rarity/edition metadata and clear previews. Do not imply rarity creates financial value.
 - These collectibles remain for creation, free claiming, display, gifting and achievements only. No buying, selling, trading or resale marketplace.
+
+
+## Live 3D animated NFT viewing experience
+- The intended premium visual experience for BDGRAM collectibles is live, real-time 3D animation, not merely a flat image or a pre-rendered rotating picture.
+- Where a collectible has a 3D asset, render it as an interactive 3D model in the gallery, detail view and supported profile surfaces.
+- Models should support continuous character/environment animation where applicable (for example walking, blinking, tail movement, jumping, mechanical motion, flag fabric movement and culturally themed scene effects).
+- Users should be able to rotate the model freely, inspect it from different angles, zoom where supported, and interact with supported animation states.
+- Support efficient real-time rendering using suitable web/native 3D technology (for example glTF/GLB assets with a WebGL/WebGPU-capable renderer where available); select fallbacks based on device capability.
+- Keep animation smooth but respect reduced-motion settings, user pause controls, autoplay preferences, battery and data limits. Provide a static preview or lightweight 2D/video fallback on unsupported or low-powered devices.
+- Do not label a flat image, GIF or pre-rendered video as an interactive live 3D model. Clearly identify which collectibles have true interactive 3D assets.
+- The 10,000-item collection may include both true 3D animated models and other animated/static formats; the product must clearly show each item's supported media type. Do not claim all 10,000 have finished 3D animation until every asset has been created, optimized and tested.
