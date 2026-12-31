@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
-import { AuthError, rateLimit } from "@/lib/server/auth";
+import { AuthError, rateLimit, withTransaction } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -55,21 +55,27 @@ export async function POST(request: Request) {
     }
     const message = await authorizedMessage(request, messageId, user.id);
     if (!message) return NextResponse.json({ ok: false, message: "Message not found." }, { status: 404 });
-    const existing = await db.query(
-      "SELECT 1 FROM message_reactions WHERE message_id=$1 AND user_id=$2 AND reaction_key=$3",
-      [messageId, user.id, reaction],
-    );
-    if (existing.rowCount) {
-      await db.query(
-        "DELETE FROM message_reactions WHERE message_id=$1 AND user_id=$2 AND reaction_key=$3",
+    await withTransaction(async client => {
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [`${messageId}:${user.id}:${reaction}`],
+      );
+      const existing = await client.query(
+        "SELECT 1 FROM message_reactions WHERE message_id=$1 AND user_id=$2 AND reaction_key=$3",
         [messageId, user.id, reaction],
       );
-    } else {
-      await db.query(
-        "INSERT INTO message_reactions(message_id,user_id,reaction_key) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
-        [messageId, user.id, reaction],
-      );
-    }
+      if (existing.rowCount) {
+        await client.query(
+          "DELETE FROM message_reactions WHERE message_id=$1 AND user_id=$2 AND reaction_key=$3",
+          [messageId, user.id, reaction],
+        );
+      } else {
+        await client.query(
+          "INSERT INTO message_reactions(message_id,user_id,reaction_key) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+          [messageId, user.id, reaction],
+        );
+      }
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
