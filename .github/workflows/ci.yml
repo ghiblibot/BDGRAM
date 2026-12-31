@@ -1,0 +1,25 @@
+name: BDGRAM CI
+
+on:
+  push:
+    branches: ["app/web-foundation"]
+  pull_request:
+    branches: ["app/web-foundation"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Run ESLint
+        run: npm run lint
+      - name: Build production bundle
+        run: npm run build
