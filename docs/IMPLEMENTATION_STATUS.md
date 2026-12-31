@@ -45,7 +45,7 @@ Planned · In Progress · Implemented · Tested · Released
 - Added per-user rate limits to message sends, edits, deletes, reactions, contact creation and community creation. Message+conversation timestamp writes and reaction toggles are transactional.
 - Ran read-only SQL smoke checks for the conversation-list, message-list, reaction-list and direct-chat lookup queries against the deployed BDGRAM schema.
 
-## Configuration blockers
+## Dependency and release checks\n\n- Next.js is pinned to 15.5.31, the patched 15.x release.\n- Render install output still reports 2 npm advisories (1 moderate, 1 high); exact package details still need a full `npm audit` report and remediation before production.\n- A committed lockfile is not currently present, so dependency resolution is not fully reproducible.\n\n## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
 - Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `EMAIL_FROM` before OTP delivery can work.
