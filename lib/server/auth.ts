@@ -121,7 +121,7 @@ export function setSessionCookie(response: Response, token: string) {
 export async function getSessionUser(token: string | undefined) {
   if (!token) return null;
   const result = await db.query(
-    `SELECT u.id, u.email, u.display_name, u.username
+    `SELECT u.id, u.email, u.display_name, u.username, s.id AS session_id
      FROM user_sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.revoked_at IS NULL
        AND s.expires_at > now() AND u.disabled_at IS NULL AND u.email_verified_at IS NOT NULL
