@@ -10,7 +10,7 @@ export async function GET(request:Request) {
   const result=await db.query(
     `SELECT f.id,f.name,f.position,COUNT(fi.conversation_id)::int AS conversation_count,
       COALESCE(jsonb_agg(fi.conversation_id) FILTER(WHERE fi.conversation_id IS NOT NULL),'[]'::jsonb) AS conversation_ids
-     FROM conversation_folders f LEFT JOIN conversation_folder_items fi ON fi.folder_id=f.id
+     FROM conversation_folders f LEFT JOIN conversation_folder_items fi ON fi.folder_id=f.id AND fi.user_id=f.user_id
      WHERE f.user_id=$1 GROUP BY f.id ORDER BY f.position,f.created_at`,
     [user.id],
   );
