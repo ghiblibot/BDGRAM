@@ -52,6 +52,15 @@ export async function POST(request: Request) {
     if (membership.rows[0].kind === "channel" && !["owner", "admin", "moderator"].includes(membership.rows[0].role)) {
       return NextResponse.json({ ok: false, message: "Only channel administrators can post here." }, { status: 403 });
     }
+    if (membership.rows[0].kind === "direct") {
+      const blocked = await db.query(
+        `SELECT 1 FROM conversation_members peer
+         JOIN user_blocks b ON (b.blocker_id=$2 AND b.blocked_id=peer.user_id) OR (b.blocker_id=peer.user_id AND b.blocked_id=$2)
+         WHERE peer.conversation_id=$1 AND peer.user_id<>$2 LIMIT 1`,
+        [conversationId,user.id],
+      );
+      if (blocked.rowCount) return NextResponse.json({ ok: false, message: "Messaging is unavailable because this conversation is blocked." }, { status: 403 });
+    }
     if (replyToId) {
       const reply = await db.query("SELECT 1 FROM messages WHERE id=$1 AND conversation_id=$2 AND deleted_at IS NULL", [replyToId, conversationId]);
       if (!reply.rowCount) return NextResponse.json({ ok: false, message: "Reply target not found." }, { status: 400 });
