@@ -27,7 +27,7 @@ Date: 2026-12-31
 ## Not yet verified / blocked
 
 - Resend is not configured: `RESEND_API_KEY` and `EMAIL_FROM` are still required. OTP emails cannot be delivered until these are configured.
-- The new code has not completed a successful Render build yet.
+- Latest auth code commit `3e20170ef0a0cd7e32dce8221424e61f682def32` completed a successful Next.js production build on Render. Its deployment was still marked `update_in_progress` at the time of this report. The preceding commit `261be49163b48734ee5bd2d8d4498aea874b4637` was deployed Live.
 - No end-to-end account flow test has been run.
 - No security review has been completed; auth implementation is an initial vertical slice, not production-certified.
 - Current root messaging shell remains local demo data, not persistent or realtime messaging.
