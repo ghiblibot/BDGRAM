@@ -19,7 +19,7 @@ Planned · In Progress · Implemented · Tested · Released
 | Auth rate limits | Implemented in code/schema | Independent rate-limit pool ensures denied attempts persist outside rolled-back auth transactions; registration/login/recovery/reset/verification limits included; retention cleanup remains |
 | Account UI | In Progress | Registration/login/verification/recovery page added at `/account`; UI and APIs not yet verified together |
 | Legal pages | Draft | Terms and Privacy pages are explicitly drafts and need operator/legal review before production |
-| Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, edit/delete, reactions, read markers and 5-second polling; not realtime and not end-to-end encrypted |
+| Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, reply, edit/delete, reactions, read markers and 5-second polling; not realtime and not end-to-end encrypted |
 | Contacts | Implemented basic | Authenticated contact list, add by verified username, search and remove; contact sync/import and privacy controls remain |
 | Groups and channels | Implemented basic creation | Create group/supergroup/channel with verified username members; channel posting is restricted to owner/admin/moderator; invites, moderation, topics, permissions and public discovery remain |
 | Groups and channels | Schema groundwork | Core conversation/membership tables exist; permissions and API flows not implemented |
