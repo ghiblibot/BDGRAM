@@ -8,14 +8,17 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
-  await withTransaction(async client => {
-    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", ["saved-messages:"+user.id]);
-    const existing = await client.query("SELECT id FROM conversations WHERE kind='saved' AND created_by=$1 LIMIT 1", [user.id]);
-    if (!existing.rowCount) {
-      const created = await client.query("INSERT INTO conversations(kind,title,created_by) VALUES('saved','Saved Messages',$1) RETURNING id", [user.id]);
-      await client.query("INSERT INTO conversation_members(conversation_id,user_id,role) VALUES($1,$2,'owner')", [created.rows[0].id,user.id]);
-    }
-  });
+  const savedExists = await db.query("SELECT 1 FROM conversations WHERE kind='saved' AND created_by=$1 LIMIT 1", [user.id]);
+  if (!savedExists.rowCount) {
+    await withTransaction(async client => {
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", ["saved-messages:"+user.id]);
+      const existing = await client.query("SELECT id FROM conversations WHERE kind='saved' AND created_by=$1 LIMIT 1", [user.id]);
+      if (!existing.rowCount) {
+        const created = await client.query("INSERT INTO conversations(kind,title,created_by) VALUES('saved','Saved Messages',$1) RETURNING id", [user.id]);
+        await client.query("INSERT INTO conversation_members(conversation_id,user_id,role) VALUES($1,$2,'owner')", [created.rows[0].id,user.id]);
+      }
+    });
+  }
   const includeArchived = new URL(request.url).searchParams.get("archived") === "1";
   const result = await db.query(
     `SELECT c.id, c.kind, c.title, c.username, c.updated_at, mine.archived_at, mine.pinned_at, mine.muted_until,
