@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
-import { withTransaction } from "@/lib/server/auth";
+import { AuthError, rateLimit, withTransaction } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -9,6 +9,7 @@ export async function POST(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
   try {
+    await rateLimit(`community-create:${user.id}`, 10, 3600);
     const body = await request.json();
     const kind = String(body.kind ?? "group");
     const title = String(body.title ?? "").trim();
@@ -50,7 +51,8 @@ export async function POST(request: Request) {
       return id;
     });
     return NextResponse.json({ ok: true, conversationId, kind, title }, { status: 201 });
-  } catch {
-    return NextResponse.json({ ok: false, message: "Could not create the community." }, { status: 500 });
+  } catch (error) {
+    const status = error instanceof AuthError ? error.status : 500;
+    return NextResponse.json({ ok: false, message: status === 429 ? error.message : "Could not create the community." }, { status });
   }
 }
