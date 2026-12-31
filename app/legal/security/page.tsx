@@ -1,0 +1,5 @@
+import Link from "next/link";
+
+export default function PolicyPage() {
+  return <main className="site" style={{padding:"32px 6%"}}><header className="topbar"><Link className="brand" href="/">BDGRAM</Link><Link href="/account">Back to account</Link></header><article style={{maxWidth:820,margin:"40px auto",lineHeight:1.8}}><p className="eyebrow">BDGRAM POLICY · DRAFT</p><h1>Security Notice</h1><p><strong>Draft for review — not a final policy.</strong></p><p>Use a unique, strong password and keep your email account secure. BDGRAM will never ask you to share your password or verification code in a chat. Registration and password recovery codes are single-use and expire after 24 hours; the same email address can receive at most one OTP email in a 24-hour period across both flows. Normal login uses email and password, not OTP. Review active sessions and sign out of devices you do not recognize when session management becomes available. This is a draft notice; final security controls and support procedures must be reviewed before production.</p><p><Link href="/account">Return to BDGRAM account</Link></p></article></main>;
+}
