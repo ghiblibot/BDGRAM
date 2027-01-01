@@ -1,6 +1,6 @@
 # BDGRAM Verification Report
 
-Date: 2026-12-31
+Date: 2027-01-01
 
 ## Verified infrastructure
 
@@ -12,7 +12,7 @@ Date: 2026-12-31
 - Foundation migration `0001_core_foundation.sql` applied successfully.
 - Auth rate-limit migration `0002_auth_rate_limits.sql` applied successfully.
 - Database smoke query confirmed 26 public tables and all 10 selected core tables.
-- Render environment variables now include DATABASE_URL, APP_URL, OTP_PEPPER and SESSION_SECRET. Secret values are not printed in this report.
+- Render environment variable names include DATABASE_URL, APP_URL, OTP_PEPPER, SESSION_SECRET, RESEND_API_KEY and RESEND_FROM. Values are not exposed; verified sender status and real email delivery are not confirmed. Secret values are not printed in this report.
 
 ## Code added
 
@@ -29,7 +29,7 @@ Date: 2026-12-31
 - Fixed rate-limit persistence: counters now write through an isolated PostgreSQL pool, so a rejected login/verification attempt is not rolled back with the surrounding auth transaction.
 - Added OTP verification attempt limits.
 - Added authenticated edit/delete operations for the sender's own text messages and reaction controls.
-- Added contact list/add/remove endpoints, block/unblock APIs with direct-message enforcement, and group/supergroup/channel member management (list/add/remove/leave and owner role changes).\n- Added archive/pin/mute conversation preferences, a separate archive inbox, text-message forwarding, and poll creation/voting.
+- Added contact list/add/remove endpoints, block/unblock APIs with direct-message enforcement, abuse report submission and admin review APIs, and group/supergroup/channel member management (list/add/remove/leave and owner role changes).\n- Added archive/pin/mute conversation preferences, a separate archive inbox, text-message forwarding, and poll creation/voting.
 - Added per-user rate limits to message, reaction, contact-create and community-create operations. Message insert + conversation timestamp update and reaction toggles now run in transactions.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames after confirming no existing collisions.
 - Applied migration `0004_polls.sql` to the BDGRAM Neon database, creating `polls`, `poll_options` and `poll_votes`.\n- Applied migration `0005_cot_message_identity.sql` to add Cot identity to messages.\n- Applied migrations `0006_conversation_folders.sql` and `0007_folder_assignment_ownership.sql` for per-user chat folders.\n- Applied migration `0008_pinned_messages.sql` and added role-checked, atomically capped pin/unpin APIs.\n- Applied migration `0009_conversation_invites.sql`; invite creation, revoke, join and admin invite-list SQL shapes were smoke-tested against Neon.\n- Added Cot create/list/rotate/revoke APIs, hashed bearer authentication, `getMe` and `sendMessage`; the token and message SQL shapes were smoke-tested against Neon.\n- Added Moon balance/ledger API, transactional balance-checked spending, env-gated admin credit endpoint and wallet history UI; the balance and ledger SQL queries were smoke-tested against Neon.\n- Added active session listing, revoke-one/revoke-other sessions and authenticated password change; session query shapes were smoke-tested against Neon.\n- Added profile display-name/bio editing, cursor-based message pagination, private Saved Messages and custom chat folders; pagination and folder SQL query shapes were smoke-tested against Neon.\n- Executed read-only SQL smoke checks for conversation/archive queries, community member queries, poll listing/voting, message lists, reactions, direct-chat lookup, contact lookup and block checks; all returned successfully.
@@ -42,7 +42,7 @@ Date: 2026-12-31
 - Latest auth code commit `3e20170ef0a0cd7e32dce8221424e61f682def32` completed a successful Next.js production build on Render. Its deployment was still marked `update_in_progress` at the time of this report. The preceding commit `261be49163b48734ee5bd2d8d4498aea874b4637` was deployed Live.
 - No end-to-end account flow test has been run (registration, OTP email delivery, verification, login, logout, password recovery).
 - No security review has been completed; auth implementation is an initial vertical slice, not production-certified.
-- Direct text messaging is database-backed with reply/forward/edit/delete, reactions, polls, archive/pin/mute, read markers and 5-second polling; it is not realtime and still lacks delivery/read receipts, pagination, attachments and E2E encryption.
+- Direct text messaging is database-backed with reply/forward/edit/delete, reactions, polls, archive/pin/mute, read markers and cursor pagination; it uses 5-second polling and still lacks delivery/read receipts, attachments and E2E encryption.
 - No E2E encryption, media storage/upload, WebRTC/TURN/SFU calls, stories, Moon payment APIs, 3D assets/renderer, full Cotfather compatibility (commands, updates, webhooks, inline mode), or native mobile clients are complete. Community management and polls are now implemented as basic web/API features.
 - Legal pages are drafts, not approved legal documents.
 
