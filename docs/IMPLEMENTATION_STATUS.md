@@ -21,7 +21,7 @@ Planned · In Progress · Implemented · Tested · Released
 | Legal pages | Draft | Terms and Privacy pages are explicitly drafts and need operator/legal review before production |
 | Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, reply, text forwarding, edit/delete, reactions, polls/voting, archive, pin, mute, cursor-based history pagination, pinned messages, Saved Messages, custom chat folders, read markers and 5-second polling; not realtime, attachments or end-to-end encrypted |
 | Contacts | Implemented basic | Authenticated contact list, add by verified username, search and remove; contact sync/import remain |
-| Blocking and reporting | Implemented basic | Block/unblock and direct-message enforcement; authenticated abuse reports and admin report list/status API are implemented; full admin moderation UI and appeals remain |
+| Blocking and reporting | Implemented basic | Block/unblock and direct-message enforcement; authenticated abuse reports, admin report list/status API and Settings review panel are implemented; admin panel requires BDGRAM_ADMIN_EMAIL; appeals remain |
 | Groups and channels | Implemented basic management | Create group/supergroup/channel, list/add/remove members, leave, owner role assignment, role-checked expiring invite links and channel posting permissions; topics, advanced moderation and public discovery remain |
 
 | Calls and stories | Schema groundwork | Tables exist; WebRTC, TURN/SFU, media and lifecycle jobs not implemented |
@@ -60,7 +60,7 @@ Planned · In Progress · Implemented · Tested · Released
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
 - Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `RESEND_FROM` (or `EMAIL_FROM`) before OTP delivery can work.\n- Set `BDGRAM_ADMIN_EMAIL` to the verified BDGRAM admin account before the admin Moon-credit endpoint can be used.
 - The current deployment is a preview service, not a production service.
-- Browser end-to-end tests with a verified account remain outstanding; CI production build and lint are the current automated checks.
+- Browser end-to-end tests with a verified account remain outstanding; latest CI run 53088897494 passed audit, ESLint and production build.
 
 ## Next gates
 
