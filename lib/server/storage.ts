@@ -47,10 +47,10 @@ async function ensureBrowserCors() {
   await corsReady;
 }
 
-export async function createUploadUrl(key: string, contentType: string) {
+export async function createUploadUrl(key: string, contentType: string, contentLength: number) {
   await ensureBrowserCors();
   const { client, bucket } = getStorage();
-  const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType });
+  const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, ContentLength: contentLength });
   return getSignedUrl(client, command, { expiresIn: 300 });
 }
 
