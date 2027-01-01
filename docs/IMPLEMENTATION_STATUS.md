@@ -58,9 +58,9 @@ Planned · In Progress · Implemented · Tested · Released
 ## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
-- Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `RESEND_FROM` (or `EMAIL_FROM`) before OTP delivery can work.\n- Set `BDGRAM_ADMIN_EMAIL` to the verified BDGRAM admin account before the admin Moon-credit endpoint can be used.
-- The current deployment is a preview service, not a production service.
-- Browser end-to-end tests with a verified account remain outstanding; latest CI run 53088897494 passed audit, ESLint and production build.
+- Render has `RESEND_API_KEY` and `RESEND_FROM` variable names configured. The sender identity/domain verification and real OTP delivery have not been verified; do not treat registration email as production-ready until a real test succeeds.\n- Set `BDGRAM_ADMIN_EMAIL` to the verified BDGRAM admin account before the admin Moon-credit endpoint can be used.
+- The current deployment is still the `bdgram-web-preview` Render service, not a dedicated production service.
+- Browser end-to-end tests with a verified account remain outstanding; latest CI run 53091098976 passed dependency audit, ESLint and production build.
 
 ## Next gates
 
