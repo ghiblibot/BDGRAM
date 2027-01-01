@@ -82,7 +82,6 @@ export async function PATCH(request:Request) {
     if(!result.rowCount) return NextResponse.json({ok:false,message:"Report not found."},{status:404});
     return NextResponse.json({ok:true,report:result.rows[0]});
   } catch(error) {
-    const code=(error as {code?:string})?.code;
     const httpStatus=error instanceof AuthError?error.status:500;
     return NextResponse.json({ok:false,message:error instanceof AuthError?error.message:"Could not update report."},{status:httpStatus});
   }
