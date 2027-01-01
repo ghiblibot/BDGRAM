@@ -414,3 +414,68 @@
  .chat-list{min-width:0}
  .conversation{min-width:0}
 }
+
+
+/* Responsive native-feeling mobile messenger layout */
+.mobile-tabbar{display:none}
+@media(max-width:700px){
+  .app-shell{
+    display:grid;
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:minmax(0,1fr) 62px;
+    overflow:hidden;
+    padding:0;
+    background:#0e1621;
+  }
+  .rail{display:none !important}
+  .mobile-tabbar{
+    grid-column:1;grid-row:2;
+    display:flex;align-items:stretch;justify-content:space-around;
+    gap:2px;padding:5px 5px max(5px,env(safe-area-inset-bottom));
+    background:#17212b;border-top:1px solid #2a3948;
+    z-index:20;
+  }
+  .mobile-tab{
+    flex:1;min-width:0;border:0;border-radius:9px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;background:transparent;color:#8b9baa;
+  }
+  .mobile-tab span{font-size:21px;line-height:1}
+  .mobile-tab small{font-size:10px;line-height:1.2}
+  .mobile-tab.active{color:#70b7f2;background:#22394c}
+  .chat-list,.conversation{
+    grid-column:1 !important;grid-row:1 !important;
+    width:100%;height:100%;min-width:0;min-height:0;
+    border:0;overflow:hidden;
+  }
+  .chat-list{padding-bottom:0}
+  .chat-list.hidden-mobile{display:none !important}
+  .conversation.hide-mobile{display:none !important}
+  .conversation-head{height:58px;min-height:58px;flex:0 0 58px;padding:0 12px}
+  .back-mobile{display:grid !important;place-items:center;width:34px;height:38px;flex:0 0 34px}
+  .message-area{flex:1;min-height:0;overflow-y:auto;padding:16px 12px 18px}
+  .bubble{max-width:88%;font-size:14px}
+  .composer-wrap{flex:0 0 auto;padding:8px 9px max(10px,env(safe-area-inset-bottom))}
+  .composer{min-height:48px;height:auto;border-radius:24px}
+  .composer input{font-size:15px;min-height:44px}
+  .head-actions{gap:1px}
+  .head-actions button{width:30px;height:34px;font-size:16px}
+  .list-header{min-height:58px;padding:10px 15px}
+  .list-header h1{font-size:21px}
+  .search-box{height:42px;margin:0 12px 10px}
+  .search-box input{font-size:14px}
+  .folder-tabs{padding:0 12px 10px}
+  .folder-tabs button{font-size:12px;padding:8px 12px}
+  .chat-items{padding:4px 7px 14px;overscroll-behavior:contain}
+  .chat-item{min-height:72px;padding:10px 9px;gap:11px}
+  .avatar{width:48px;height:48px;flex-basis:48px;font-size:18px}
+  .chat-meta b{font-size:15px}
+  .chat-meta small{font-size:12px}
+  .chat-side small{font-size:10px}
+  .list-footer{display:none}
+  .section-placeholder{overflow:auto;padding:20px 16px}
+  .settings-form,.blocked-panel,.session-panel{max-width:100%}
+}
