@@ -25,7 +25,7 @@ Never paste secret values into GitHub, source files, issues or chat. Set them in
 
 ## Media storage (not yet configured)
 
-BDGRAM has media_objects and message_media tables, but upload, delivery and moderation are not complete. The intended storage adapter is Cloudflare R2. Before enabling it, provision a private bucket and scoped S3 credentials, then configure:
+BDGRAM has media_objects and message_media tables, but upload, delivery and moderation are not complete. The connected Cloudflare account returned an explicit R2-disabled response (HTTP 403: enable R2 in the Cloudflare Dashboard), so no bucket or credentials currently exist. The intended storage adapter is Cloudflare R2. Enable R2 in the Cloudflare Dashboard first (this may require accepting Cloudflare's R2 billing terms), provision a private bucket and scoped S3 credentials, then configure:
 - R2_ACCOUNT_ID
 - R2_ACCESS_KEY_ID
 - R2_SECRET_ACCESS_KEY
