@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-type User={id:string;email:string;display_name:string;username:string|null;bio:string};
+type User={id:string;email:string;display_name:string;username:string|null;bio:string;created_at?:string};
 type Conversation={id:string;kind:string;title:string|null;display_name:string;display_username:string|null;last_message:string|null;last_message_at:string|null;unread_count:number;archived_at:string|null;pinned_at:string|null;muted_until:string|null;folder_id:string|null;my_role:string};
 type Contact={id:string;display_name:string;username:string|null;display_label:string};
 type BlockedUser={id:string;display_name:string;username:string|null;created_at:string};
