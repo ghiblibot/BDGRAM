@@ -1,5 +1,5 @@
 import "server-only";
-import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand, PutBucketCorsCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand, PutBucketCorsCommand, CopyObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function config() {
@@ -69,6 +69,12 @@ export async function readObjectPrefix(key: string) {
 export async function createDownloadUrl(key: string) {
   const { client, bucket } = getStorage();
   return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 120 });
+}
+
+export async function promoteStoredObject(sourceKey: string, destinationKey: string) {
+  const { client, bucket } = getStorage();
+  const copySource = `${bucket}/${sourceKey.split("/").map(encodeURIComponent).join("/")}`;
+  await client.send(new CopyObjectCommand({ Bucket: bucket, Key: destinationKey, CopySource: copySource }));
 }
 
 export async function removeStoredObject(key: string) {
