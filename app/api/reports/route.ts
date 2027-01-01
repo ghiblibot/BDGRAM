@@ -66,3 +66,24 @@ export async function GET(request:Request) {
   );
   return NextResponse.json({ok:true,reports:result.rows});
 }
+
+export async function PATCH(request:Request) {
+  const user=await getRequestUser(request);
+  if(!user) return NextResponse.json({ok:false,message:"Sign in required."},{status:401});
+  const adminEmail=process.env.BDGRAM_ADMIN_EMAIL?.trim().toLowerCase();
+  if(!adminEmail||user.email.toLowerCase()!==adminEmail) return NextResponse.json({ok:false,message:"Admin access required."},{status:403});
+  try {
+    await rateLimit(`report-review:${user.id}`,120,3600);
+    const body=await request.json();
+    const reportId=String(body.reportId??"");
+    const status=String(body.status??"");
+    if(!/^[0-9a-f-]{36}$/i.test(reportId)||!["reviewing","resolved","dismissed","open"].includes(status)) return NextResponse.json({ok:false,message:"Invalid report or status."},{status:400});
+    const result=await db.query("UPDATE abuse_reports SET status=$1 WHERE id=$2 RETURNING id,status",[status,reportId]);
+    if(!result.rowCount) return NextResponse.json({ok:false,message:"Report not found."},{status:404});
+    return NextResponse.json({ok:true,report:result.rows[0]});
+  } catch(error) {
+    const code=(error as {code?:string})?.code;
+    const httpStatus=error instanceof AuthError?error.status:500;
+    return NextResponse.json({ok:false,message:error instanceof AuthError?error.message:"Could not update report."},{status:httpStatus});
+  }
+}
