@@ -121,6 +121,10 @@ export async function GET(request: Request) {
            JOIN conversation_members cm ON cm.conversation_id=msg.conversation_id
            WHERE mm.media_id=m.id AND cm.user_id=$2 AND msg.deleted_at IS NULL
          ) OR EXISTS (
+           SELECT 1 FROM conversations conv
+           JOIN conversation_members cm ON cm.conversation_id=conv.id
+           WHERE conv.avatar_media_id=m.id AND cm.user_id=$2
+         ) OR EXISTS (
            SELECT 1 FROM stories s
            WHERE s.media_id=m.id AND s.expires_at>now()
              AND (s.user_id=$2 OR s.visibility='everyone' OR
