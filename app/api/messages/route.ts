@@ -81,6 +81,7 @@ export async function POST(request: Request) {
           [conversationId,user.id,source.rows[0].body,forwardMessageId],
         );
         await client.query("UPDATE conversations SET updated_at=now() WHERE id=$1",[conversationId]);
+        await client.query("SELECT pg_notify('bdgram_events', json_build_object('conversationId',$1,'event','message')::text)",[conversationId]);
         return result.rows[0];
       });
       return NextResponse.json({ok:true,message:forwarded},{status:201});
@@ -119,6 +120,7 @@ export async function POST(request: Request) {
         [conversationId, user.id, message, replyToId],
       );
       await client.query("UPDATE conversations SET updated_at=now() WHERE id=$1", [conversationId]);
+      await client.query("SELECT pg_notify('bdgram_events', json_build_object('conversationId',$1,'event','message')::text)", [conversationId]);
       return result.rows[0];
     });
     return NextResponse.json({ ok: true, message: created }, { status: 201 });
