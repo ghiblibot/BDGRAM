@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { AuthError, hashPassword, issueOtp, normalizeEmail, rateLimit, withTransaction } from "@/lib/server/auth";
+import { AuthError, createSession, hashPassword, normalizeEmail, rateLimit, setSessionCookie, withTransaction } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     if (password !== confirmPassword) throw new AuthError(400, "Passwords do not match.");
     if (!adultConfirmed) throw new AuthError(400, "You must confirm that you are 18 or older.");
     if (!accepted) throw new AuthError(400, "You must accept the required BDGRAM policies.");
-    await withTransaction(async client => {
+    const token = await withTransaction(async client => {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
       await rateLimit(`register-ip:${ip}`, 20, 3600);
       await rateLimit(`register:${email}`, 5, 3600);
@@ -29,11 +29,11 @@ export async function POST(request: Request) {
       if (existing.rowCount) {
         if (existing.rows[0].email_verified_at) throw new AuthError(409, "An account with this email already exists.");
         userId = existing.rows[0].id;
-        await client.query("UPDATE users SET display_name=$2, password_hash=$3, is_adult_confirmed=TRUE, updated_at=now() WHERE id=$1", [userId, displayName, passwordHash]);
+        await client.query("UPDATE users SET display_name=$2, password_hash=$3, is_adult_confirmed=TRUE, email_verified_at=COALESCE(email_verified_at, now()), updated_at=now() WHERE id=$1", [userId, displayName, passwordHash]);
       } else {
         const created = await client.query(
-          `INSERT INTO users(email,email_normalized,password_hash,display_name,is_adult_confirmed)
-           VALUES($1,$1,$2,$3,TRUE) RETURNING id`,
+          `INSERT INTO users(email,email_normalized,password_hash,display_name,is_adult_confirmed,email_verified_at)
+           VALUES($1,$1,$2,$3,TRUE,now()) RETURNING id`,
           [email, passwordHash, displayName],
         );
         userId = created.rows[0].id;
@@ -44,9 +44,11 @@ export async function POST(request: Request) {
           [userId, policy],
         );
       }
-      await issueOtp(client, email, "registration");
+      return await createSession(client, userId, request);
     });
-    return NextResponse.json({ ok: true, message: "Verification code sent. It is valid for 24 hours." }, { status: 201 });
+    const response = NextResponse.json({ ok: true, message: "Your BDGRAM account is ready. No OTP is required." }, { status: 201 });
+    setSessionCookie(response, token);
+    return response;
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 500;
     const message = error instanceof Error ? error.message : "Registration failed.";
