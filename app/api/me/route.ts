@@ -31,8 +31,8 @@ export async function PATCH(request: Request) {
       if(!photo.rowCount) return NextResponse.json({ok:false,message:"Upload a verified image you own first."},{status:400});
     }
     const r=await db.query(
-      "UPDATE users SET username=$1,display_name=$2,bio=$3,avatar_media_id=COALESCE($4,avatar_media_id),updated_at=now() WHERE id=$5 RETURNING id,email,display_name,username,bio,avatar_media_id,created_at",
-      [username,displayName,bio,avatarMediaId,user.id],
+      "UPDATE users SET username=$1,display_name=$2,bio=$3,avatar_media_id=CASE WHEN $4::boolean THEN $5::uuid ELSE avatar_media_id END,updated_at=now() WHERE id=$6 RETURNING id,email,display_name,username,bio,avatar_media_id,created_at",
+      [username,displayName,bio,Object.prototype.hasOwnProperty.call(body,"avatarMediaId"),avatarMediaId,user.id],
     );
     return NextResponse.json({ok:true,user:r.rows[0]});
   } catch(e) {
