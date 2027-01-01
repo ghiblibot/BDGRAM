@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   }
   const result = await db.query(
     `SELECT m.id, m.sender_id, m.kind, m.body, m.reply_to_id, m.forwarded_from_id, m.edited_at, m.created_at,
-            COALESCE(cot.display_name,u.display_name) AS sender_name, m.sender_cot_id
+            COALESCE(cot.display_name,u.display_name) AS sender_name, m.sender_cot_id,\n            (SELECT mm.media_id FROM message_media mm JOIN media_objects mo ON mo.id=mm.media_id WHERE mm.message_id=m.id AND mo.moderation_state='approved' LIMIT 1) AS media_id,\n            (SELECT mo.mime_type FROM message_media mm JOIN media_objects mo ON mo.id=mm.media_id WHERE mm.message_id=m.id AND mo.moderation_state='approved' LIMIT 1) AS mime_type
      FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN cot_accounts cot ON cot.id=m.sender_cot_id
      WHERE m.conversation_id=$1 AND m.deleted_at IS NULL
        AND ($2::timestamptz IS NULL OR (m.created_at,m.id)<($2::timestamptz,$3::uuid))
