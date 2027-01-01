@@ -16,7 +16,7 @@ export const sha256 = (value: string) => createHash("sha256").update(value).dige
 
 function otpHash(email: string, otp: string) {
   const pepper = process.env.OTP_PEPPER;
-  if (!pepper) throw new AuthError(503, "Email verification is not configured yet.");
+  if (!pepper) throw new AuthError(503, "Password recovery email is not configured yet.");
   return createHmac("sha256", pepper).update(email + ":" + otp).digest("hex");
 }
 
@@ -45,12 +45,11 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
   }
 }
 
-async function sendOtpEmail(email: string, otp: string, purpose: "registration" | "password_reset") {
+async function sendOtpEmail(email: string, otp: string) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM ?? process.env.EMAIL_FROM;
   if (!apiKey || !from) throw new AuthError(503, "Email delivery is not configured yet.");
-  const subject = purpose === "registration" ? "Verify your BDGRAM email" : "Reset your BDGRAM password";
-  const action = purpose === "registration" ? "complete your registration" : "reset your password";
+  const subject = "Reset your BDGRAM password";
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -58,7 +57,7 @@ async function sendOtpEmail(email: string, otp: string, purpose: "registration" 
       from,
       to: [email],
       subject,
-      text: `Your BDGRAM verification code is ${otp}. Use it to ${action}. It expires in 24 hours. If you did not request this, you can ignore this email.`,
+      text: `Your BDGRAM password recovery code is ${otp}. Use it to reset your password. It expires in 24 hours. If you did not request this, you can ignore this email.`,
     }),
     cache: "no-store",
   });
@@ -68,7 +67,7 @@ async function sendOtpEmail(email: string, otp: string, purpose: "registration" 
 export async function issueOtp(
   client: PoolClient,
   email: string,
-  purpose: "registration" | "password_reset",
+  purpose: "password_reset",
 ) {
   // One atomic lock and one shared 24-hour limit across both OTP purposes.
   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [email]);
@@ -91,7 +90,7 @@ export async function issueOtp(
      VALUES ($1, $2, $3, now() + interval '24 hours')`,
     [email, purpose, otpHash(email, otp)],
   );
-  await sendOtpEmail(email, otp, purpose);
+  await sendOtpEmail(email, otp);
 }
 
 export async function createSession(client: PoolClient, userId: string, request: Request) {
@@ -131,7 +130,7 @@ export async function getSessionUser(token: string | undefined) {
   return result.rows[0] ?? null;
 }
 
-export async function consumeOtp(client: PoolClient, email: string, purpose: "registration" | "password_reset", otp: string) {
+export async function consumeOtp(client: PoolClient, email: string, purpose: "password_reset", otp: string) {
   const result = await client.query(
     `UPDATE email_otps SET consumed_at = now()
      WHERE id = (
