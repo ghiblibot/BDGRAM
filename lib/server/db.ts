@@ -19,7 +19,7 @@ function createPool(applicationName: string, max: number) {
 }
 
 function getMainPool() {
-  if (!globalThis.bdgramPool) globalThis.bdgramPool = createPool("bdgram-web", 5);
+  if (!globalThis.bdgramPool) globalThis.bdgramPool = createPool("bdgram-web", 20);
   return globalThis.bdgramPool;
 }
 
