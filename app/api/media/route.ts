@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     }
     const id = randomUUID();
     const key = `${user.id}/${id}`;
-    const uploadUrl = await createUploadUrl(key, contentType);
+    const uploadUrl = await createUploadUrl(key, contentType, byteSize);
     await db.query(
       `INSERT INTO media_objects(id,owner_id,storage_key,mime_type,byte_size,moderation_state)
        VALUES($1,$2,$3,$4,$5,'pending')`,
