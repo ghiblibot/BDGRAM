@@ -170,3 +170,56 @@
 .invite-row{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid rgba(132,164,220,.1);padding-top:6px}
 .invite-row small{font-size:9px;color:#9db3d5}
 .invite-row button{border:0;background:transparent;color:#ffb5bd;font-size:9px}
+
+
+/* Desktop messenger layout refinement */
+.app-shell{
+  width:100%;
+  height:100dvh;
+  min-height:600px;
+  grid-template-columns:76px minmax(300px,360px) minmax(420px,1fr) 270px;
+  overflow:hidden;
+}
+.rail{min-width:0;padding:16px 8px}
+.rail-links{gap:5px}
+.rail-link{min-height:54px;padding:8px 2px;justify-content:center}
+.chat-list{height:100%;min-height:0;overflow:hidden}
+.list-header{min-height:76px;flex:0 0 auto;padding:18px 18px 12px}
+.search-box,.folder-tabs,.folder-create,.new-chat-form,.community-form,.join-invite-form{flex:0 0 auto}
+.folder-tabs{overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.folder-create{display:flex;align-items:center;gap:7px;padding:0 12px 8px}
+.folder-create input,.new-chat-form input,.join-invite-form input{height:34px}
+.new-chat-form{align-items:center;padding:0 12px 9px}
+.community-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px 12px 9px}
+.community-form-row{grid-column:1/-1;min-width:0}
+.community-form-row input{min-width:0}
+.community-form-row select{flex:0 0 92px}
+.community-form>input{grid-column:1;min-width:0;height:32px;padding:6px 8px}
+.community-form>button{grid-column:2;grid-row:2;align-self:stretch;white-space:nowrap;padding:6px 9px}
+.join-invite-form{padding:0 12px 9px}
+.chat-items{min-height:0;overscroll-behavior:contain}
+.chat-item{min-height:68px}
+.conversation{height:100%;min-height:0;overflow:hidden}
+.message-area{min-height:0;overscroll-behavior:contain}
+.composer-wrap{flex:0 0 auto}
+.details-panel{min-width:0;min-height:0}
+.section-placeholder,.contacts-panel,.stories-panel,.moon-panel,.cots-panel{min-height:0;overflow:auto}
+@media(max-width:1250px){
+ .app-shell{grid-template-columns:68px minmax(280px,330px) minmax(360px,1fr)}
+ .details-panel{display:none}
+}
+@media(max-width:900px) and (min-width:701px){
+ .app-shell{grid-template-columns:62px minmax(260px,310px) minmax(320px,1fr)}
+ .rail-link small{font-size:8px}
+ .conversation-head{padding:0 14px}
+ .message-area{padding:20px 4%}
+}
+@media(max-width:700px){
+ .app-shell{width:100%;height:100dvh;min-height:0;grid-template-columns:58px minmax(0,1fr)}
+ .rail{grid-column:1;grid-row:1;min-height:0}
+ .chat-list,.conversation{grid-row:1;min-height:0}
+ .chat-list{grid-column:2}
+ .conversation{grid-column:2}
+ .community-form{grid-template-columns:minmax(0,1fr) auto}
+ .chat-items{padding-bottom:12px}
+}
