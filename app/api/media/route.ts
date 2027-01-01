@@ -120,6 +120,13 @@ export async function GET(request: Request) {
            JOIN messages msg ON msg.id=mm.message_id
            JOIN conversation_members cm ON cm.conversation_id=msg.conversation_id
            WHERE mm.media_id=m.id AND cm.user_id=$2 AND msg.deleted_at IS NULL
+         ) OR EXISTS (
+           SELECT 1 FROM stories s
+           WHERE s.media_id=m.id AND s.expires_at>now()
+             AND (s.user_id=$2 OR s.visibility='everyone' OR
+                  (s.visibility='contacts' AND EXISTS(
+                    SELECT 1 FROM user_contacts uc WHERE uc.owner_id=$2 AND uc.contact_user_id=s.user_id
+                  )))
          ))
        LIMIT 1`,
       [mediaId,user.id],
