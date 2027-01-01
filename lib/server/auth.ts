@@ -47,7 +47,7 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
 
 async function sendOtpEmail(email: string, otp: string, purpose: "registration" | "password_reset") {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
+  const from = process.env.RESEND_FROM ?? process.env.EMAIL_FROM;
   if (!apiKey || !from) throw new AuthError(503, "Email delivery is not configured yet.");
   const subject = purpose === "registration" ? "Verify your BDGRAM email" : "Reset your BDGRAM password";
   const action = purpose === "registration" ? "complete your registration" : "reset your password";
