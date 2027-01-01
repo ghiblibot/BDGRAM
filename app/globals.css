@@ -223,3 +223,70 @@
  .community-form{grid-template-columns:minmax(0,1fr) auto}
  .chat-items{padding-bottom:12px}
 }
+
+
+/* BDGRAM visual system: consistent Telegram-style desktop messenger */
+:root{
+ --navy:#0b192b;--navy2:#10243b;--blue:#3978d8;--cyan:#72b8ed;
+ --ink:#edf4ff;--muted:#91a5c1;--line:rgba(153,180,216,.14);
+}
+.app-shell{
+ height:100dvh;min-height:560px;width:100%;
+ grid-template-columns:68px 330px minmax(420px,1fr) 280px;
+ background:#0b192b;color:#edf4ff;gap:0;
+}
+.rail{background:#0d1d32;border-right:1px solid #263b55;padding:14px 7px}
+.app-brand{margin-bottom:24px}
+.brand-symbol{background:#2869c6;box-shadow:none;border-radius:12px}
+.rail-links{gap:4px}
+.rail-link{min-height:54px;border-radius:9px;color:#91a5c1}
+.rail-link.active{background:#1b3d66;color:#c9e0ff}
+.rail-profile{background:#244a78;border-color:#3b6598}
+.chat-list{background:#10243b;border-right:1px solid #263b55}
+.list-header{height:68px;min-height:68px;padding:0 18px}
+.list-header h1{font-size:20px;letter-spacing:-.35px}
+.search-box{height:38px;border-radius:8px;background:#0b1b30;border-color:#29415e}
+.folder-tabs{overflow-x:auto;white-space:nowrap;scrollbar-width:thin;border-color:#263b55}
+.folder-tabs button.active,.folder-tabs button.chosen{background:#244b78;color:#e1efff}
+.chat-items{padding:4px 7px}
+.chat-item{min-height:66px;border-radius:8px;padding:9px}
+.chat-item.selected{background:#1c3b5e}
+.avatar{background:#24476f;color:#d4e7ff}
+.conversation{background:#0d1e32}
+.conversation-head{height:64px;min-height:64px;background:#10243b;border-color:#263b55}
+.message-area{background-color:#0d1e32;background-image:radial-gradient(rgba(120,158,204,.055) .7px,transparent .7px);background-size:18px 18px}
+.bubble{background:#1b3552;border:0;box-shadow:none;border-radius:12px 12px 12px 4px}
+.mine .bubble{background:#24558b;border-radius:12px 12px 4px 12px}
+.composer-wrap{padding:10px 4% 14px;background:#0d1e32}
+.composer{height:48px;background:#142a43;border:1px solid #2b4563;border-radius:11px}
+.composer .send-button{background:#3479d4;border-radius:50%;width:34px;height:34px}
+.details-panel{background:#10243b;border-left:1px solid #263b55;padding:0 16px}
+.detail-top{height:64px;border-color:#263b55}
+.profile-avatar{background:#2869c6;box-shadow:none}
+.profile-card,.detail-block{border-color:#263b55}
+.premium-card{background:#1b2d43;border-color:#76613b}
+.new-chat-form,.community-form,.join-invite-form,.folder-create{border-color:#263b55}
+.new-chat-form input,.settings-form input,.folder-create input,.join-invite-form input{
+ background:#0b1b30;border-color:#29415e;color:#edf4ff;border-radius:8px
+}
+.community-form input,.community-form select{background:#0b1b30;border-color:#29415e;color:#edf4ff}
+.community-form>button,.community-manage form button{background:#244b78;border-color:#355a85}
+.round-action,.new-chat-form button,.settings-form button{background:#3479d4}
+.section-placeholder{background:#0d1e32}
+.section-placeholder>span{color:#78aeea}
+.section-placeholder b{color:#e5efff}
+.toast{background:#173452;border-color:#3c6594}
+@media(max-width:1250px){
+ .app-shell{grid-template-columns:64px 310px minmax(360px,1fr)}
+ .details-panel{display:none}
+}
+@media(max-width:900px) and (min-width:701px){
+ .app-shell{grid-template-columns:60px 280px minmax(320px,1fr)}
+}
+@media(max-width:700px){
+ .app-shell{grid-template-columns:56px minmax(0,1fr);min-height:0}
+ .rail{padding:12px 5px}
+ .rail-link{min-height:48px}
+ .chat-list{min-width:0}
+ .conversation-head{height:58px;min-height:58px}
+}
