@@ -52,6 +52,7 @@ export async function POST(request: Request) {
       );
       await client.query("INSERT INTO message_media(message_id,media_id) VALUES($1,$2)", [inserted.rows[0].id,mediaId]);
       await client.query("UPDATE conversations SET updated_at=now() WHERE id=$1", [conversationId]);
+      await client.query("SELECT pg_notify('bdgram_events', json_build_object('conversationId',$1,'event','message')::text)", [conversationId]);
       return inserted.rows[0];
     });
     return NextResponse.json({ ok: true, message: { ...message, media_id: mediaId, mime_type: mime } }, { status: 201 });
