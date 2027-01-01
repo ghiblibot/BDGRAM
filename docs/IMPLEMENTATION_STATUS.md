@@ -1,6 +1,6 @@
 # BDGRAM Implementation Status
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 ## Status legend
 Planned · In Progress · Implemented · Tested · Released
@@ -12,16 +12,16 @@ Planned · In Progress · Implemented · Tested · Released
 | Dedicated PostgreSQL database | Implemented | Neon project `BDGRAM`, database `bdgram`, Singapore region; migrations 0001–0009 applied |
 | Database smoke check | Tested | Confirmed 26 public tables and all 10 checked core tables exist |
 | Registration API | Implemented, email-blocked | Email/password confirmation, 18+ confirmation, policy acceptance, Argon2id; Resend sender configuration is still required and no end-to-end signup test has passed |
-| Email verification API | Implemented, email-blocked | Six-digit OTP, HMAC-hashed, single-use, 24-hour expiry; verification attempts are rate-limited; requires configured Resend credentials |
+| Email verification API | Implemented, email-blocked | Six-digit OTP, HMAC-hashed, single-use, 24-hour expiry; verification attempts are rate-limited; requires configured Resend credentials; code accepts `RESEND_FROM` (the current Render key) or `EMAIL_FROM` |
 | Shared OTP throttle | Implemented in code/schema | Transaction advisory lock and shared per-email 24-hour check across registration and password recovery |
 | Login API | Implemented, unverified end-to-end | Email/password only, Argon2id verify, database-backed 30-day session and HttpOnly cookie; requires live account-flow tests |
-| Password recovery API | In Progress | Forgot/reset endpoints and session revocation added; requires email provider and tests |
+| Password recovery API | Implemented, unverified end-to-end | Forgot/reset endpoints and session revocation added; requires email provider and tests |
 | Auth rate limits | Implemented in code/schema | Independent rate-limit pool ensures denied attempts persist outside rolled-back auth transactions; registration/login/recovery/reset/verification limits included; retention cleanup remains |
 | Account UI | In Progress | Registration/login/verification/recovery page at `/account`; settings now support profile display name/username/bio editing, password change and active-session management; end-to-end email/auth tests remain |
 | Legal pages | Draft | Terms and Privacy pages are explicitly drafts and need operator/legal review before production |
 | Persistent messaging | In Progress / API-backed | Direct chats, persistent text send/history, reply, text forwarding, edit/delete, reactions, polls/voting, archive, pin, mute, cursor-based history pagination, pinned messages, Saved Messages, custom chat folders, read markers and 5-second polling; not realtime, attachments or end-to-end encrypted |
 | Contacts | Implemented basic | Authenticated contact list, add by verified username, search and remove; contact sync/import remain |
-| Blocking | Implemented basic | Block/unblock by username, blocked-user list and direct-message send enforcement; report/mute/privacy controls remain |
+| Blocking and reporting | Implemented basic | Block/unblock and direct-message enforcement; authenticated abuse reports and admin report list/status API are implemented; full admin moderation UI and appeals remain |
 | Groups and channels | Implemented basic management | Create group/supergroup/channel, list/add/remove members, leave, owner role assignment, role-checked expiring invite links and channel posting permissions; topics, advanced moderation and public discovery remain |
 
 | Calls and stories | Schema groundwork | Tables exist; WebRTC, TURN/SFU, media and lifecycle jobs not implemented |
@@ -42,7 +42,7 @@ Planned · In Progress · Implemented · Tested · Released
 - Added authenticated message edit/delete endpoints and UI controls for a user's own messages.
 - Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.
-- Added contact list/add/remove, block/unblock management and community member APIs for add/remove/leave and owner role assignment; channel subscriber posting is restricted by role and direct messages respect blocks.\n- Added archive/unarchive, pin/unpin, mute/unmute controls with a separate archived inbox.\n- Added Cot account management with one-time token generation/rotation/revocation and initial authenticated `getMe`/`sendMessage` API methods; Cot messages carry a separate sender identity. API limitations are documented in `docs/COTFATHER_API.md`.\n- Added Moon balance/history UI, advisory-lock-protected spending, and an admin-credit endpoint gated by `BDGRAM_ADMIN_EMAIL`.\n- Added active-session listing/revocation and authenticated password changes; changing the password revokes other device sessions while preserving the current session.\n- Added profile display-name and bio editing alongside username updates.\n- Added cursor-based message history pagination, preserving loaded older messages during refresh.\n- Added a private Saved Messages conversation and a one-tap save action for text messages.\n- Added custom chat folders with per-user assignments, All/Unfiled/folder filters, and chat-level folder selection.\n- Added per-conversation pinned messages with owner/admin/moderator permissions and an atomic 50-pin cap.\n- Added expiring/use-limited community invite links with hashed tokens, revoke controls and join flow.\n- Added text message forwarding with membership checks and poll creation/voting (single-choice and multiple-choice) backed by new `polls`, `poll_options` and `poll_votes` tables in migration 0004.
+- Added contact list/add/remove, block/unblock management and community member APIs for add/remove/leave and owner role assignment; channel subscriber posting is restricted by role and direct messages respect blocks.\n- Added archive/unarchive, pin/unpin, mute/unmute controls with a separate archived inbox.\n- Added Cot account management with one-time token generation/rotation/revocation and initial authenticated `getMe`/`sendMessage` API methods; Cot messages carry a separate sender identity. API limitations are documented in `docs/COTFATHER_API.md`.\n- Added Moon balance/history UI, advisory-lock-protected spending, and an admin-credit endpoint gated by `BDGRAM_ADMIN_EMAIL`.\n- Added active-session listing/revocation and authenticated password changes; changing the password revokes other device sessions while preserving the current session.\n- Added profile display-name and bio editing alongside username updates.\n- Added cursor-based message history pagination, preserving loaded older messages during refresh.\n- Added a private Saved Messages conversation and a one-tap save action for text messages.\n- Added custom chat folders with per-user assignments, All/Unfiled/folder filters, and chat-level folder selection.\n- Added per-conversation pinned messages with owner/admin/moderator permissions and an atomic 50-pin cap.\n- Added expiring/use-limited community invite links with hashed tokens, revoke controls and join flow.\n- Added authenticated message/user abuse reports with reason validation, per-user limits, admin-only report listing and status review endpoints.\n- Added text message forwarding with membership checks and poll creation/voting (single-choice and multiple-choice) backed by new `polls`, `poll_options` and `poll_votes` tables in migration 0004.
 - Added per-user rate limits to message sends, edits, deletes, reactions, contact creation and community creation. Message+conversation timestamp writes and reaction toggles are transactional.
 - Ran read-only SQL smoke checks for conversation lists, archived filters, member lists, polls, poll votes, message lists, reactions, direct-chat lookup, contacts and block checks against the deployed BDGRAM schema.
 
@@ -58,9 +58,9 @@ Planned · In Progress · Implemented · Tested · Released
 ## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
-- Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `EMAIL_FROM` before OTP delivery can work.\n- Set `BDGRAM_ADMIN_EMAIL` to the verified BDGRAM admin account before the admin Moon-credit endpoint can be used.
+- Transactional email is not configured. Add a verified Resend sender and `RESEND_API_KEY` plus `RESEND_FROM` (or `EMAIL_FROM`) before OTP delivery can work.\n- Set `BDGRAM_ADMIN_EMAIL` to the verified BDGRAM admin account before the admin Moon-credit endpoint can be used.
 - The current deployment is a preview service, not a production service.
-- No successful local lint/build or browser end-to-end test has yet been completed in this environment.
+- Browser end-to-end tests with a verified account remain outstanding; CI production build and lint are the current automated checks.
 
 ## Next gates
 
