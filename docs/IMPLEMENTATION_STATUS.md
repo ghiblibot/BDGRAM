@@ -42,7 +42,19 @@ Planned · In Progress · Implemented · Tested · Released
 - Added authenticated message edit/delete endpoints and UI controls for a user's own messages.
 - Added chat list/unread refresh during polling and fixed the resulting React hook dependency warning.
 - Added case-insensitive unique indexes for user, group/channel and Cot usernames; checked that no case-insensitive duplicates existed before applying indexes to the BDGRAM database.
-- Added contact list/add/remove, block/unblock management and community member APIs for add/remove/leave and owner role assignment; channel subscriber posting is restricted by role and direct messages respect blocks.\n- Added archive/unarchive, pin/unpin, mute/unmute controls with a separate archived inbox.\n- Added Cot account management with one-time token generation/rotation/revocation and initial authenticated `getMe`/`sendMessage` API methods; Cot messages carry a separate sender identity. API limitations are documented in `docs/COTFATHER_API.md`.\n- Added Moon balance/history UI, advisory-lock-protected spending, and an admin-credit endpoint gated by `BDGRAM_ADMIN_EMAIL`.\n- Added active-session listing/revocation and authenticated password changes; changing the password revokes other device sessions while preserving the current session.\n- Added profile display-name and bio editing alongside username updates.\n- Added cursor-based message history pagination, preserving loaded older messages during refresh.\n- Added a private Saved Messages conversation and a one-tap save action for text messages.\n- Added custom chat folders with per-user assignments, All/Unfiled/folder filters, and chat-level folder selection.\n- Added per-conversation pinned messages with owner/admin/moderator permissions and an atomic 50-pin cap.\n- Added expiring/use-limited community invite links with hashed tokens, revoke controls and join flow.\n- Added authenticated message/user abuse reports with reason validation, per-user limits, admin-only report listing and status review endpoints.\n- Added text message forwarding with membership checks and poll creation/voting (single-choice and multiple-choice) backed by new `polls`, `poll_options` and `poll_votes` tables in migration 0004.
+- Added contact list/add/remove, block/unblock management and community member APIs for add/remove/leave and owner role assignment; channel subscriber posting is restricted by role and direct messages respect blocks.
+- Added archive/unarchive, pin/unpin, mute/unmute controls with a separate archived inbox.
+- Added Cot account management with one-time token generation/rotation/revocation and initial authenticated `getMe`/`sendMessage` API methods; Cot messages carry a separate sender identity. API limitations are documented in `docs/COTFATHER_API.md`.
+- Added Moon balance/history UI, advisory-lock-protected spending, and an admin-credit endpoint gated by `BDGRAM_ADMIN_EMAIL`.
+- Added active-session listing/revocation and authenticated password changes; changing the password revokes other device sessions while preserving the current session.
+- Added profile display-name and bio editing alongside username updates.
+- Added cursor-based message history pagination, preserving loaded older messages during refresh.
+- Added a private Saved Messages conversation and a one-tap save action for text messages.
+- Added custom chat folders with per-user assignments, All/Unfiled/folder filters, and chat-level folder selection.
+- Added per-conversation pinned messages with owner/admin/moderator permissions and an atomic 50-pin cap.
+- Added expiring/use-limited community invite links with hashed tokens, revoke controls and join flow.
+- Added authenticated message/user abuse reports with reason validation, per-user limits, admin-only report listing and status review endpoints.
+- Added text message forwarding with membership checks and poll creation/voting (single-choice and multiple-choice) backed by new `polls`, `poll_options` and `poll_votes` tables in migration 0004.
 - Added per-user rate limits to message sends, edits, deletes, reactions, contact creation and community creation. Message+conversation timestamp writes and reaction toggles are transactional.
 - Ran read-only SQL smoke checks for conversation lists, archived filters, member lists, polls, poll votes, message lists, reactions, direct-chat lookup, contacts and block checks against the deployed BDGRAM schema.
 
@@ -58,15 +70,27 @@ Planned · In Progress · Implemented · Tested · Released
 ## Configuration blockers
 
 - Render has `DATABASE_URL`, `APP_URL`, `OTP_PEPPER` and `SESSION_SECRET` configured.
-- Render has `RESEND_API_KEY` and `RESEND_FROM` variable names configured. The sender identity/domain verification and real OTP delivery have not been verified; do not treat registration email as production-ready until a real test succeeds.\n- Set `BDGRAM_ADMIN_EMAIL` to the verified BDGRAM admin account before the admin Moon-credit endpoint can be used.
+- Render has `RESEND_API_KEY` and `RESEND_FROM` variable names configured. The sender identity/domain verification and real OTP delivery have not been verified; do not treat registration email as production-ready until a real test succeeds.
+- Set `BDGRAM_ADMIN_EMAIL` to the verified BDGRAM admin account before the admin Moon-credit endpoint can be used.
 - The current deployment is still the `bdgram-web-preview` Render service, not a dedicated production service.
 - Browser end-to-end tests with a verified account remain outstanding; latest CI run 53091098976 passed dependency audit, ESLint and production build.
 
-## Next gates
+## Latest implementation update (2027-01-01)
 
-1. Finish dependency install/build and fix any TypeScript, lint or runtime errors.
-2. Configure Resend credentials and verify registration/recovery email delivery.
-3. Test registration, cross-flow OTP throttling, expiry, replay rejection, login, logout and password reset.
-4. Add authenticated persistent messaging, realtime delivery, privacy and moderation.
-5. Implement and test groups/channels, media, calls, stories, Moon, collectibles/3D and Cots in separate milestones.
-6. Complete legal documents, monitoring, backups, rate-limit cleanup, security review and production readiness before launch.
+- Created the private Neon Object Storage bucket `bdgram-media` and configured server-only S3 credentials on Render. No storage credential is sent to the browser.
+- Added authenticated media upload, verification, download and delete APIs. Supported MIME signatures are checked before an object is promoted to an immutable verified key. Per-user quota is 2 GB and per-file limit is 100 MB.
+- Added chat attachment UI for images, video, audio and PDF. Upload uses short-lived presigned URLs; app-origin CORS is configured by the storage adapter on first upload. Real browser upload/download has not yet been exercised.
+- Added PostgreSQL LISTEN/NOTIFY event streaming for newly sent text and media messages, with a 30-second refresh fallback. This is not a full distributed push service and needs load testing.
+- Added 24-hour Stories APIs and web UI for photo/video, contacts/everyone visibility, view tracking and deletion.
+- Latest commit `13f8ec1b87c44130c4e7e8753a071bd410f59872` is Live on Render; CI run `53091098976` passed audit, lint and production build.
+
+## Remaining release gates
+
+1. Complete real authenticated browser tests for registration/login, chat delivery, media upload/download and stories.
+2. Verify the Resend sender domain and test OTP delivery/recovery with a real mailbox.
+3. Provision a dedicated production Render service and configure production domain, backups, monitoring and incident response.
+4. Implement calls with a TURN/SFU service, end-to-end encrypted secret chats, device sync, and remaining group/channel moderation/discovery features.
+5. Finish Moon checkout/payment provider integration, NFT artwork/3D asset pipeline and Cotfather runtime/API compatibility.
+6. Finalize legal documents with qualified review and complete an independent security/privacy review before public launch.
+
+A green build proves the code compiles; it does not prove all runtime integrations or product features are complete.
