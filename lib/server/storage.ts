@@ -1,5 +1,5 @@
 import "server-only";
-import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand, PutBucketCorsCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function config() {
@@ -23,7 +23,32 @@ export function getStorage() {
   return cached;
 }
 
+let corsReady: Promise<void> | undefined;
+async function ensureBrowserCors() {
+  if (!corsReady) {
+    corsReady = (async () => {
+      const { client, bucket } = getStorage();
+      const origin = process.env.APP_URL;
+      if (!origin) throw new Error("APP_URL is not configured.");
+      await client.send(new PutBucketCorsCommand({
+        Bucket: bucket,
+        CORSConfiguration: {
+          CORSRules: [{
+            AllowedOrigins: [new URL(origin).origin],
+            AllowedMethods: ["GET", "PUT", "HEAD", "DELETE"],
+            AllowedHeaders: ["*"],
+            ExposeHeaders: ["ETag"],
+            MaxAgeSeconds: 3000,
+          }],
+        },
+      }));
+    })().catch(error => { corsReady = undefined; throw error; });
+  }
+  await corsReady;
+}
+
 export async function createUploadUrl(key: string, contentType: string) {
+  await ensureBrowserCors();
   const { client, bucket } = getStorage();
   const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType });
   return getSignedUrl(client, command, { expiresIn: 300 });
