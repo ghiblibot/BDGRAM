@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 
-type Mode = "login" | "register" | "verify" | "forgot" | "reset";
+type Mode = "login" | "register" | "forgot" | "reset";
 
 export default function AccountPage() {
   const [mode, setMode] = useState<Mode>("register");
@@ -28,9 +28,6 @@ export default function AccountPage() {
     if (mode === "register") {
       endpoint = "/api/auth/register";
       payload = { email, displayName, password, confirmPassword, adultConfirmed, acceptedPolicies };
-    } else if (mode === "verify") {
-      endpoint = "/api/auth/verify-email";
-      payload = { email, otp };
     } else if (mode === "login") {
       endpoint = "/api/auth/login";
       payload = { email, password };
@@ -51,8 +48,7 @@ export default function AccountPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message ?? "Something went wrong.");
       setNotice(result.message ?? "Done.");
-      if (mode === "register") setMode("verify");
-      if (mode === "verify") { setMode("login"); setOtp(""); setPassword(""); setConfirmPassword(""); }
+      if (mode === "register") window.location.assign("/");
       if (mode === "forgot") setMode("reset");
       if (mode === "reset") { setMode("login"); setOtp(""); setPassword(""); setConfirmPassword(""); }
       if (mode === "login") window.location.assign("/"+window.location.hash);
@@ -63,8 +59,8 @@ export default function AccountPage() {
     }
   }
 
-  const title = mode === "register" ? "Create your account" : mode === "verify" ? "Verify your email" : mode === "forgot" ? "Recover your account" : mode === "reset" ? "Set a new password" : "Welcome back";
-  const subtitle = mode === "register" ? "Join the BDGRAM universe." : mode === "verify" ? "Enter the six-digit code sent to your email." : mode === "forgot" || mode === "reset" ? "Secure account recovery." : "Sign in with your email and password.";
+  const title = mode === "register" ? "Create your account" : mode === "forgot" ? "Recover your account" : mode === "reset" ? "Set a new password" : "Welcome back";
+  const subtitle = mode === "register" ? "Join the BDGRAM universe. No OTP required." : mode === "forgot" || mode === "reset" ? "Secure account recovery." : "Sign in with your email and password.";
 
   return (
     <main className="site">
@@ -92,8 +88,7 @@ export default function AccountPage() {
             )}
             <form onSubmit={submit}>
               {mode === "register" && <label>Display name<input required minLength={2} maxLength={60} value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label>}
-              {mode !== "verify" && <label>Email address<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>}
-              {mode === "verify" && <label>Six-digit email code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value)} placeholder="000000"/></label>}
+              {<label>Email address<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>}
               {mode === "reset" && <label>Recovery code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value)} placeholder="000000"/></label>}
               {(mode === "login" || mode === "register" || mode === "reset") && <label>Password<input required type="password" minLength={mode === "login" ? 1 : 12} maxLength={128} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode === "login" ? "Your password" : "At least 12 characters"}/></label>}
               {(mode === "register" || mode === "reset") && <label>Confirm password<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter password again"/></label>}
@@ -105,12 +100,11 @@ export default function AccountPage() {
               {mode === "login" && <div className="login-options"><span className="check-row">No OTP required for login</span><a href="#" onClick={e=>{e.preventDefault();setMode("forgot");setNotice("");setError("");}}>Forgot password?</a></div>}
               {error && <p role="alert" style={{color:"#ff9292",fontSize:11,lineHeight:1.5}}>{error}</p>}
               {notice && <p role="status" style={{color:"#7de0bd",fontSize:11,lineHeight:1.5}}>{notice}</p>}
-              <button className="submit-button" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "register" ? "Create account" : mode === "verify" ? "Verify email" : mode === "forgot" ? "Send recovery code" : mode === "reset" ? "Update password" : "Sign in"} <span>→</span></button>
+              <button className="submit-button" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "register" ? "Create account" : mode === "forgot" ? "Send recovery code" : mode === "reset" ? "Update password" : "Sign in"} <span>→</span></button>
             </form>
-            {mode === "verify" && <p className="switch-note">Already have a code? Enter it above. <button onClick={()=>setMode("login")}>Back to login</button></p>}
             {mode === "forgot" && <p className="switch-note"><button onClick={()=>setMode("login")}>Back to login</button></p>}
             {mode === "reset" && <p className="switch-note"><button onClick={()=>setMode("login")}>Back to login</button></p>}
-            <p className="auth-note">Your password is securely hashed. Email codes are single-use and valid for 24 hours. One OTP email per address in any 24-hour period across registration and recovery.</p>
+            <p className="auth-note">Your password is securely hashed. OTP is used only when you request a password reset; registration and login do not require OTP.</p>
           </div>
           <p className="below-card">BDGRAM · A new way to connect</p>
         </div>
