@@ -41,6 +41,10 @@ export async function POST(request: Request) {
     if (!allowedTypes.has(contentType) || !Number.isSafeInteger(byteSize) || byteSize < 1 || byteSize > MAX_BYTES) {
       return NextResponse.json({ ok: false, message: "Unsupported file type or file exceeds the 100 MB limit." }, { status: 400 });
     }
+    const usage = await db.query("SELECT COALESCE(SUM(byte_size),0)::bigint AS used FROM media_objects WHERE owner_id=$1", [user.id]);
+    if (Number(usage.rows[0]?.used ?? 0) + byteSize > 2 * 1024 * 1024 * 1024) {
+      return NextResponse.json({ ok: false, message: "Your BDGRAM media storage quota is 2 GB." }, { status: 413 });
+    }
     const id = randomUUID();
     const key = `${user.id}/${id}`;
     const uploadUrl = await createUploadUrl(key, contentType);
