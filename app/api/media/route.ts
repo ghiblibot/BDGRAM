@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/lib/server/db";
 import { getRequestUser } from "@/lib/server/request-user";
 import { AuthError, rateLimit } from "@/lib/server/auth";
-import { createDownloadUrl, createUploadUrl, inspectStoredObject, readObjectPrefix, removeStoredObject } from "@/lib/server/storage";
+import { createDownloadUrl, createUploadUrl, inspectStoredObject, promoteStoredObject, readObjectPrefix, removeStoredObject } from "@/lib/server/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,20 +70,30 @@ export async function PATCH(request: Request) {
     );
     if (!found.rowCount) return NextResponse.json({ ok: false, message: "Upload not found." }, { status: 404 });
     if (found.rows[0].moderation_state === "approved") return NextResponse.json({ ok: true, mediaId });
-    const head = await inspectStoredObject(found.rows[0].storage_key);
+    const sourceKey = found.rows[0].storage_key as string;
+    const head = await inspectStoredObject(sourceKey);
     if (Number(head.ContentLength ?? 0) !== Number(found.rows[0].byte_size) || head.ContentType !== found.rows[0].mime_type) {
       return NextResponse.json({ ok: false, message: "Uploaded file did not match its declared size or type." }, { status: 400 });
     }
-    const prefix = await readObjectPrefix(found.rows[0].storage_key);
-    if (!signatureMatches(found.rows[0].mime_type, prefix)) {
-      await removeStoredObject(found.rows[0].storage_key);
+    // Promote to a server-only key before approval. A still-valid upload URL can
+    // overwrite only the temporary key, never the approved object.
+    const verifiedKey = `${user.id}/verified/${mediaId}`;
+    await promoteStoredObject(sourceKey, verifiedKey);
+    const verifiedHead = await inspectStoredObject(verifiedKey);
+    const prefix = await readObjectPrefix(verifiedKey);
+    if (Number(verifiedHead.ContentLength ?? 0) !== Number(found.rows[0].byte_size) ||
+        verifiedHead.ContentType !== found.rows[0].mime_type ||
+        !signatureMatches(found.rows[0].mime_type, prefix)) {
+      await removeStoredObject(sourceKey);
+      await removeStoredObject(verifiedKey);
       await db.query("DELETE FROM media_objects WHERE id=$1 AND owner_id=$2 AND moderation_state='pending'", [mediaId,user.id]);
       return NextResponse.json({ ok: false, message: "The uploaded file contents do not match the selected file type." }, { status: 400 });
     }
     await db.query(
-      "UPDATE media_objects SET moderation_state='approved' WHERE id=$1 AND owner_id=$2 AND moderation_state='pending'",
-      [mediaId,user.id],
+      "UPDATE media_objects SET storage_key=$1, moderation_state='approved' WHERE id=$2 AND owner_id=$3 AND moderation_state='pending'",
+      [verifiedKey,mediaId,user.id],
     );
+    await removeStoredObject(sourceKey);
     return NextResponse.json({ ok: true, mediaId });
   } catch (error) {
     const status = error instanceof AuthError ? error.status : 503;
